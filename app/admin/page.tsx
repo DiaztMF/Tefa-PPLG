@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { getBriefs, getProjects, getStudents } from "@/lib/db/queries";
-import { isDatabaseConfigured } from "@/lib/db";
 import {
   Briefcase,
   Users,
   MessageSquare,
-  Database,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -17,30 +15,16 @@ export default async function AdminOverviewPage() {
     getStudents(),
     getBriefs(),
   ]);
-  const dbReady = isDatabaseConfigured();
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground">
-            Ringkasan Dashboard Admin
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            Kelola portofolio karya siswa, direktori talenta, dan prospek pesanan proyek industri (lead briefs).
-          </p>
-        </div>
-
-        <div
-          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border ${
-            dbReady
-              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-              : "bg-amber-50 text-amber-700 border-amber-200"
-          }`}
-        >
-          <Database className="w-3.5 h-3.5" />
-          {dbReady ? "PostgreSQL Terhubung" : "Mode Mock (DB belum diisi)"}
-        </div>
+      <div className="space-y-1">
+        <h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground">
+          Ringkasan Dashboard Admin
+        </h1>
+        <p className="text-xs sm:text-sm text-muted-foreground">
+          Kelola portofolio karya siswa, direktori talenta, dan prospek pesanan proyek industri (lead briefs).
+        </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">

@@ -26,7 +26,6 @@ export function Footer() {
               <li><Link href="/showcase" className="hover:text-primary transition-colors">Katalog Showcase</Link></li>
               <li><Link href="/students" className="hover:text-primary transition-colors">Direktori Talenta Siswa</Link></li>
               <li><Link href="/news" className="hover:text-primary transition-colors">Berita & Rilis</Link></li>
-              <li><Link href="/admin" className="hover:text-primary transition-colors">Admin Studio CMS</Link></li>
             </ul>
           </div>
 
@@ -36,15 +35,15 @@ export function Footer() {
             <div className="flex flex-col gap-2.5 text-xs text-muted-foreground">
               <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                <span>Gedung Lab PPLG SMK Negeri 2 Surakarta — Studio Teaching Factory</span>
+                <span>Jl. Adi Sucipto No.33, Manahan, Kec. Banjarsari, Kota Surakarta, Jawa Tengah 57139</span>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-primary shrink-0" />
-                <span>tefa.pplg@smkn2surakarta.sch.id</span>
+                <span>info@smkn2solo.sch.id</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-primary shrink-0" />
-                <span>+62 812-3456-7890</span>
+                <span>(0271) 714901</span>
               </div>
             </div>
           </div>
