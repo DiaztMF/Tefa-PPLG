@@ -1,4 +1,4 @@
-import { and, desc, eq, lte, or } from "drizzle-orm";
+import { and, desc, eq, or } from "drizzle-orm";
 import { db, isDatabaseConfigured } from "@/lib/db";
 import {
   briefs,
@@ -16,6 +16,7 @@ export interface StudentItem {
   avatar: string;
   bio: string;
   entryYear: number;
+  email?: string;
   github?: string;
   linkedin?: string;
   skills: string[];
@@ -40,6 +41,7 @@ export interface ProjectItem {
   team: ProjectTeamMember[];
   createdAt: string;
   status?: string;
+  rejectionNote?: string;
   submittedBy?: string;
 }
 
@@ -213,12 +215,20 @@ export async function getStudentByUser(
 
     if (!row) return null;
 
+    if (!row.userId && userId) {
+      await db
+        .update(students)
+        .set({ userId })
+        .where(eq(students.id, row.id));
+    }
+
     return {
       id: row.id,
       name: row.name,
       avatar: row.avatar || "",
       bio: row.bio || "",
       entryYear: row.entryYear,
+      email: row.email,
       github: row.github ?? undefined,
       linkedin: row.linkedin ?? undefined,
       skills: parseStringArray(row.skills),
@@ -230,6 +240,42 @@ export async function getStudentByUser(
     console.warn("Fallback getStudentByUser ke mock data:", err);
     return null;
   }
+}
+
+export async function ensureStudentForUser(user: {
+  id: string;
+  email: string;
+  name?: string | null;
+}): Promise<StudentItem | null> {
+  if (!isDatabaseConfigured()) return null;
+
+  const existing = await getStudentByUser(user.id, user.email);
+  if (existing) return existing;
+
+  const [created] = await db
+    .insert(students)
+    .values({
+      id: `std-${crypto.randomUUID()}`,
+      name: String(user.name || user.email || "Siswa"),
+      email: user.email,
+      userId: user.id,
+      entryYear: new Date().getFullYear(),
+      skills: "[]",
+      bio: "",
+    })
+    .returning();
+
+  return {
+    id: created.id,
+    name: created.name,
+    avatar: created.avatar || "",
+    bio: created.bio || "",
+    entryYear: created.entryYear,
+    email: created.email,
+    github: created.github ?? undefined,
+    linkedin: created.linkedin ?? undefined,
+    skills: parseStringArray(created.skills),
+  };
 }
 
 function findApprovedMockProject(id: string): ProjectItem | null {
@@ -295,6 +341,7 @@ export async function getProjects(status?: string): Promise<ProjectItem[]> {
       team: teamMap.get(row.id) ?? [],
       createdAt: row.createdAt.toISOString().split("T")[0],
       status: row.status,
+      rejectionNote: row.rejectionNote ?? undefined,
       submittedBy: row.submittedBy ?? undefined,
     }));
   } catch (err) {
@@ -345,6 +392,7 @@ export async function getProjectById(
       team: relationRows,
       createdAt: row.createdAt.toISOString().split("T")[0],
       status: row.status,
+      rejectionNote: row.rejectionNote ?? undefined,
       submittedBy: row.submittedBy ?? undefined,
     };
   } catch (err) {

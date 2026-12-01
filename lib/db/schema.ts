@@ -36,6 +36,7 @@ export const projects = pgTable("projects", {
   repoUrl: text("repo_url"),
   techStack: text("tech_stack").notNull(),
   status: text("status").default("pending").notNull(),
+  rejectionNote: text("rejection_note"),
   submittedBy: text("submitted_by").references(() => students.id, {
     onDelete: "cascade",
   }),
@@ -80,7 +81,10 @@ export const news = pgTable("news", {
 
 // Better Auth rate limiting (shared across serverless instances).
 export const rateLimit = pgTable("rateLimit", {
-  key: text("key").primaryKey(),
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  key: text("key").notNull().unique(),
   count: integer("count").notNull(),
   lastRequest: bigint("lastRequest", { mode: "number" }).notNull(),
 })

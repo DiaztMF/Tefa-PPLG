@@ -15,7 +15,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:seed": "tsx lib/db/seed.ts",
-    "db:seed-admin": "tsx scripts/create-admin.ts"
+    "db:seed-admin": "tsx scripts/create-admin.ts",
+    "db:seed-users": "tsx scripts/seed-users.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1095.0",
