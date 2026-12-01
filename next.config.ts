@@ -25,6 +25,7 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "*.r2.dev" },
       { protocol: "https", hostname: "pub-*.r2.dev" },
       { protocol: "https", hostname: "**.s3.*.amazonaws.com" },
+      { protocol: "https", hostname: "tefagarage.diaztmf.my.id" },
     ],
   },
 }
