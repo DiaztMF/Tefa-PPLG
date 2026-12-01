@@ -1,32 +1,37 @@
-"use client";
+import { getProjects } from "@/lib/db/queries";
+import { HomeClient } from "@/components/landing/home-client";
+import { JsonLd } from "@/components/seo/json-ld";
 
-import { useEffect, useState } from "react";
-import { Navbar } from "@/components/landing/navbar";
-import { HeroSection } from "@/components/landing/hero-section";
-import { BentoServices } from "@/components/landing/bento-services";
-import { ShowcaseHighlight } from "@/components/landing/showcase-highlight";
-import { Footer } from "@/components/landing/footer";
-import { BriefModal } from "@/components/landing/brief-modal";
+export const dynamic = "force-dynamic";
 
-export default function Home() {
-  const [isBriefModalOpen, setIsBriefModalOpen] = useState(false);
+export default async function Home() {
+  const projects = await getProjects("approved");
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const schoolName =
+    process.env.NEXT_PUBLIC_SCHOOL_NAME || "SMK Negeri 2 Surakarta";
 
-  useEffect(() => {
-    const hash = window.location.hash.replace("#", "");
-    if (hash === "layanan") {
-      document.querySelector("#layanan")?.scrollIntoView({ behavior: "smooth" });
-    }
-  }, []);
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "EducationalOrganization",
+        name: `TeFa PPLG ${schoolName}`,
+        url: baseUrl,
+        description: `Teaching Factory PPLG ${schoolName} — Showcase karya siswa dan layanan pengembangan perangkat lunak.`,
+      },
+      {
+        "@type": "WebSite",
+        name: `TeFa PPLG — ${schoolName}`,
+        url: baseUrl,
+        inLanguage: "id-ID",
+      },
+    ],
+  };
+
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col antialiased">
-      <Navbar />
-      <main className="flex-1">
-        <HeroSection onOpenBriefModal={() => setIsBriefModalOpen(true)} />
-        <BentoServices />
-        <ShowcaseHighlight />
-      </main>
-      <Footer />
-      <BriefModal isOpen={isBriefModalOpen} onClose={() => setIsBriefModalOpen(false)} />
-    </div>
+    <>
+      <JsonLd data={structuredData} />
+      <HomeClient featuredProjects={projects.slice(0, 3)} />
+    </>
   );
 }

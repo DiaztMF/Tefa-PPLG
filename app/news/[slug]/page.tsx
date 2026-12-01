@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getNewsBySlug } from "@/lib/db/queries";
 import { ArrowLeft, Calendar, User } from "lucide-react";
+import { JsonLd } from "@/components/seo/json-ld";
 
 export const dynamic = "force-dynamic";
 
@@ -17,9 +18,20 @@ export async function generateMetadata({
   const article = await getNewsBySlug(slug);
   if (!article) return { title: "Berita Tidak Ditemukan" };
 
+  const description = article.content.slice(0, 150);
+
   return {
     title: article.title,
-    description: article.content.slice(0, 150),
+    description,
+    alternates: {
+      canonical: `/news/${article.slug}`,
+    },
+    openGraph: {
+      title: article.title,
+      description,
+      url: `/news/${article.slug}`,
+      type: "article",
+    },
   };
 }
 
@@ -31,8 +43,42 @@ export default async function NewsDetailPage({ params }: PageProps) {
     notFound();
   }
 
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "NewsArticle",
+        headline: article.title,
+        description: article.content.slice(0, 150),
+        datePublished: new Date(article.createdAt).toISOString(),
+        url: `${baseUrl}/news/${article.slug}`,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Beranda", item: baseUrl },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Berita",
+            item: `${baseUrl}/news`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: article.title,
+            item: `${baseUrl}/news/${article.slug}`,
+          },
+        ],
+      },
+    ],
+  };
+
   return (
-    <div className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6 lg:px-8">
+    <>
+      <JsonLd data={structuredData} />
+      <div className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6 lg:px-8">
       <article className="max-w-3xl mx-auto space-y-8">
         <Link
           href="/news"
@@ -61,5 +107,6 @@ export default async function NewsDetailPage({ params }: PageProps) {
         </div>
       </article>
     </div>
+    </>
   );
 }

@@ -8,6 +8,15 @@ export const metadata: Metadata = {
   title: "Katalog Portofolio & Showcase",
   description:
     "Arsip lengkap proyek perangkat lunak industri karya siswa Teaching Factory PPLG SMK Negeri 2 Surakarta.",
+  alternates: {
+    canonical: "/showcase",
+  },
+  openGraph: {
+    title: "Katalog Portofolio & Showcase",
+    description:
+      "Arsip lengkap proyek perangkat lunak industri karya siswa Teaching Factory PPLG SMK Negeri 2 Surakarta.",
+    url: "/showcase",
+  },
 };
 
 export default async function ShowcasePage() {
