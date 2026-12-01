@@ -3,16 +3,9 @@ import { eq } from "drizzle-orm"
 import { db, isDatabaseConfigured } from "@/lib/db"
 import { briefs } from "@/lib/db/schema"
 import { getBriefs } from "@/lib/db/queries"
-import { isRateLimited } from "@/lib/rate-limit"
+import { isRateLimited, getClientIp } from "@/lib/rate-limit"
 import { requireAdminSession } from "@/lib/auth-guard"
 
-function getClientIp(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-for")
-  if (forwarded) {
-    return forwarded.split(",")[0].trim()
-  }
-  return request.headers.get("x-real-ip") || "unknown"
-}
 export async function GET(request: NextRequest) {
   const unauthorized = await requireAdminSession(request)
   if (unauthorized) return unauthorized

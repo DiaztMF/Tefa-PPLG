@@ -442,17 +442,23 @@ export async function getStats(): Promise<{
     }
 
     const [projectRows, studentRows] = await Promise.all([
-      db.select({ count: projects.id }).from(projects),
+      db
+        .select({ id: projects.id })
+        .from(projects)
+        .where(eq(projects.status, "approved")),
       db
         .select({ id: students.id, entryYear: students.entryYear })
-        .from(students)
-        .where(lte(students.entryYear, alumniThreshold)),
+        .from(students),
     ]);
+
+    const alumniCount = studentRows.filter(
+      (s) => s.entryYear <= alumniThreshold
+    ).length;
 
     return {
       projectsCount: projectRows.length,
-      studentsCount: studentRows.length,
-      alumniCount: studentRows.length,
+      studentsCount: studentRows.length - alumniCount,
+      alumniCount,
     };
   } catch (err) {
     if (process.env.NODE_ENV === "production") {

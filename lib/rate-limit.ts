@@ -1,6 +1,13 @@
+import type { NextRequest } from "next/server"
 import { sql } from "drizzle-orm"
 import { db, isDatabaseConfigured } from "@/lib/db"
 import { rateLimit } from "@/lib/db/schema"
+
+export function getClientIp(request: NextRequest): string {
+  const forwarded = request.headers.get("x-forwarded-for")
+  if (forwarded) return forwarded.split(",")[0].trim()
+  return request.headers.get("x-real-ip") || "unknown"
+}
 
 /**
  * Shared, fixed-window rate limit backed by the `rateLimit` table.

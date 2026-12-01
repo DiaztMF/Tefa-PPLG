@@ -3,14 +3,9 @@ import { db, isDatabaseConfigured } from "@/lib/db"
 import { projectStudents, projects, students } from "@/lib/db/schema"
 import { getProjects, getStudentByUser } from "@/lib/db/queries"
 import { requireAdminSession } from "@/lib/auth-guard"
-import { isRateLimited } from "@/lib/rate-limit"
+import { isRateLimited, getClientIp } from "@/lib/rate-limit"
 
 import { auth } from "@/lib/auth"
-function getClientIp(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-for")
-  if (forwarded) return forwarded.split(",")[0].trim()
-  return request.headers.get("x-real-ip") || "unknown"
-}
 
 export async function GET(request: NextRequest) {
   const unauthorized = await requireAdminSession(request)
@@ -123,36 +118,40 @@ export async function POST(request: NextRequest) {
       role: string
     }[] = Array.isArray(team) ? team : []
 
-    await db.insert(projects).values({
-      id,
-      title: String(title).trim(),
-      category: String(category).trim(),
-      description: String(description).trim(),
-      longDescription: longDescription
-        ? String(longDescription).trim()
-        : String(description).trim(),
-      coverImage: imageUrl ? String(imageUrl).trim() : null,
-      liveUrl: liveUrl ? String(liveUrl).trim() : null,
-      repoUrl: repoUrl ? String(repoUrl).trim() : null,
-      techStack: JSON.stringify(
-        techList.length > 0 ? techList : ["Next.js", "TypeScript"]
-      ),
-      status: isAdmin ? "approved" : "pending",
-      submittedBy,
-    })
+    const validTeam = teamList.filter((m) => m.studentId)
 
-    for (const member of teamList) {
-      if (member.studentId) {
-        await db
+    await db.transaction(async (tx) => {
+      await tx.insert(projects).values({
+        id,
+        title: String(title).trim(),
+        category: String(category).trim(),
+        description: String(description).trim(),
+        longDescription: longDescription
+          ? String(longDescription).trim()
+          : String(description).trim(),
+        coverImage: imageUrl ? String(imageUrl).trim() : null,
+        liveUrl: liveUrl ? String(liveUrl).trim() : null,
+        repoUrl: repoUrl ? String(repoUrl).trim() : null,
+        techStack: JSON.stringify(
+          techList.length > 0 ? techList : ["Next.js", "TypeScript"]
+        ),
+        status: isAdmin ? "approved" : "pending",
+        submittedBy,
+      })
+
+      if (validTeam.length > 0) {
+        await tx
           .insert(projectStudents)
-          .values({
-            projectId: id,
-            studentId: member.studentId,
-            role: member.role || "Developer",
-          })
+          .values(
+            validTeam.map((member) => ({
+              projectId: id,
+              studentId: member.studentId,
+              role: member.role || "Developer",
+            }))
+          )
           .onConflictDoNothing()
       }
-    }
+    })
 
     return NextResponse.json({
       success: true,

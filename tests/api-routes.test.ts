@@ -19,16 +19,22 @@ mock.module("@/lib/auth", {
   },
 })
 
+const insertMock = () => ({
+  values: (value: Record<string, unknown>) => {
+    insertedValues.push(value)
+    return insertResult
+  },
+})
+
+const dbMock = {
+  insert: insertMock,
+  transaction: async (fn: (tx: { insert: typeof insertMock }) => Promise<void>) =>
+    fn({ insert: insertMock }),
+}
+
 mock.module("@/lib/db", {
   namedExports: {
-    db: {
-      insert: () => ({
-        values: (value: Record<string, unknown>) => {
-          insertedValues.push(value)
-          return insertResult
-        },
-      }),
-    },
+    db: dbMock,
     isDatabaseConfigured: () => databaseConfigured,
   },
 })
@@ -49,6 +55,8 @@ mock.module("@/lib/rate-limit", {
       rateLimitCounts.set(key, count)
       return count > 5
     },
+    getClientIp: (req: NextRequest) =>
+      req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown",
   },
 })
 

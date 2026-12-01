@@ -11,7 +11,10 @@ export async function requireRole(
   request: NextRequest
 ): Promise<NextResponse | null> {
   if (!isDatabaseConfigured()) {
-    return null;
+    return NextResponse.json(
+      { error: "Database belum dikonfigurasi." },
+      { status: 503 }
+    );
   }
 
   const session = await auth.api.getSession({
