@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
-import { mockProjects } from "@/lib/data/mock-data";
+import type { ProjectItem } from "@/lib/db/queries";
 import { ProjectCard } from "@/components/showcase/project-card";
 
-export function ShowcaseHighlight() {
-  const featuredProjects = mockProjects.slice(0, 3);
+interface ShowcaseHighlightProps {
+  projects: ProjectItem[];
+}
+
+export function ShowcaseHighlight({ projects }: ShowcaseHighlightProps) {
+  const featuredProjects = projects.slice(0, 3);
 
   return (
     <section id="showcase" className="py-24 bg-secondary/50 border-y border-border">
@@ -28,10 +31,7 @@ export function ShowcaseHighlight() {
           </div>
 
           <Button asChild variant="outline" className="hidden md:inline-flex shrink-0">
-            <Link href="/showcase">
-              Lihat Katalog Lengkap
-              <ArrowRight className="w-4 h-4 ml-2" />
-            </Link>
+            <Link href="/showcase">Lihat Katalog Lengkap</Link>
           </Button>
         </div>
 
@@ -54,10 +54,7 @@ export function ShowcaseHighlight() {
           </div>
 
           <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90 font-medium text-base shrink-0 shadow-md">
-            <Link href="/showcase">
-              Buka Katalog Showcase
-              <ArrowRight className="w-5 h-5 ml-2" />
-            </Link>
+            <Link href="/showcase">Buka Katalog Showcase</Link>
           </Button>
         </div>
 

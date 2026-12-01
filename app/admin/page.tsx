@@ -5,7 +5,6 @@ import {
   Briefcase,
   Users,
   MessageSquare,
-  ArrowUpRight,
   Database,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -98,9 +97,7 @@ export default async function AdminOverviewPage() {
               Proyek Baru Terdaftar
             </h3>
             <Button asChild size="sm" variant="outline" className="text-xs">
-              <Link href="/admin/projects">
-                Kelola Semua <ArrowUpRight className="w-3.5 h-3.5 ml-1" />
-              </Link>
+              <Link href="/admin/projects">Kelola Semua</Link>
             </Button>
           </div>
 
@@ -132,9 +129,7 @@ export default async function AdminOverviewPage() {
               Brief Prospek Terkini
             </h3>
             <Button asChild size="sm" variant="outline" className="text-xs">
-              <Link href="/admin/briefs">
-                Lihat Semua Brief <ArrowUpRight className="w-3.5 h-3.5 ml-1" />
-              </Link>
+              <Link href="/admin/briefs">Lihat Semua Brief</Link>
             </Button>
           </div>
 

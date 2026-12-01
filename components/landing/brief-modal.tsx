@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Send, CheckCircle2, ExternalLink, AlertCircle } from "lucide-react"
+import { CheckCircle2, AlertCircle } from "lucide-react"
 
 interface BriefModalProps {
   isOpen: boolean
@@ -139,7 +139,6 @@ export function BriefModal({ isOpen, onClose }: BriefModalProps) {
                 >
                   <a href={waRedirectUrl} target="_blank" rel="noreferrer">
                     Buka WhatsApp Sekarang
-                    <ExternalLink className="ml-2 h-4 w-4" />
                   </a>
                 </Button>
               )}
@@ -317,7 +316,6 @@ export function BriefModal({ isOpen, onClose }: BriefModalProps) {
                 disabled={isLoading}
               >
                 {isLoading ? "Mengirim..." : "Kirim Brief & Chat WA"}
-                <Send className="ml-2 h-4 w-4" />
               </Button>
             </div>
           </form>

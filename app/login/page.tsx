@@ -9,15 +9,69 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { ArrowLeft, Lock, Loader2, AlertCircle } from "lucide-react"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ArrowLeft, Loader2, AlertCircle, Eye, EyeOff } from "lucide-react"
+
+type LoginRole = "admin" | "student" | "client"
+
+const ROLE_CONFIG: Record<
+  LoginRole,
+  {
+    label: string
+    subtitle: string
+    title: string
+    description: string
+    placeholder: string
+  }
+> = {
+  admin: {
+    label: "Admin",
+    subtitle: "Admin CMS Portal",
+    title: "Masuk sebagai Admin",
+    description:
+      "Kelola portofolio siswa, inbound brief klien, dan berita TeFa PPLG.",
+    placeholder: "admin@tefa.smkn2surakarta.sch.id",
+  },
+  student: {
+    label: "Student",
+    subtitle: "Student Workspace",
+    title: "Masuk sebagai Student",
+    description:
+      "Kelola profil talenta dan ajukan proyek karya ke showcase TeFa PPLG.",
+    placeholder: "siswa@smkn2surakarta.sch.id",
+  },
+  client: {
+    label: "Client",
+    subtitle: "Client Portal",
+    title: "Masuk sebagai Client",
+    description:
+      "Pantau progres brief dan proyek perangkat lunak Anda bersama TeFa PPLG.",
+    placeholder: "nama@perusahaan.com",
+  },
+}
+
+function resolveInitialRole(
+  roleParam: string | null,
+  callbackUrl: string
+): LoginRole {
+  if (roleParam === "student" || roleParam === "siswa") return "student"
+  if (roleParam === "client" || roleParam === "klien") return "client"
+  if (roleParam === "admin") return "admin"
+  return callbackUrl.startsWith("/admin") ? "admin" : "student"
+}
 
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const callbackUrl = searchParams.get("callbackUrl") || "/admin"
+  const [selectedRole, setSelectedRole] = useState<LoginRole>(() =>
+    resolveInitialRole(searchParams.get("role"), callbackUrl)
+  )
+  const activeRole = ROLE_CONFIG[selectedRole]
 
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
   const [isLoading, setIsLoading] = useState(false)
 
@@ -62,14 +116,13 @@ function LoginForm() {
     <div className="bg-subtle-grid flex min-h-screen flex-col items-center justify-center bg-background p-4 text-foreground">
       <div className="w-full max-w-md space-y-6">
         <div className="flex flex-col items-center gap-3 text-center">
-          <Logo href="/" size={44} showText subtitle="Admin CMS Portal" />
+          <Logo href="/" size={44} showText subtitle={activeRole.subtitle} />
           <div className="space-y-1">
             <h1 className="font-heading text-2xl font-bold text-foreground">
-              Masuk ke Studio Admin
+              {activeRole.title}
             </h1>
-            <p className="text-xs text-muted-foreground sm:text-sm">
-              Gunakan akun instruktur atau admin TeFa PPLG untuk mengelola
-              portofolio dan inbound brief.
+            <p className="text-xs text-muted-foreground sm:text-sm sm:whitespace-nowrap">
+              {activeRole.description}
             </p>
           </div>
         </div>
@@ -78,6 +131,17 @@ function LoginForm() {
           onSubmit={handleSubmit}
           className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8"
         >
+          <Tabs
+            value={selectedRole}
+            onValueChange={(value) => setSelectedRole(value as LoginRole)}
+          >
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="admin">Admin</TabsTrigger>
+              <TabsTrigger value="student">Student</TabsTrigger>
+              <TabsTrigger value="client">Client</TabsTrigger>
+            </TabsList>
+          </Tabs>
+
           <div className="space-y-2">
             <Label htmlFor="email" className="text-xs font-medium">
               Email
@@ -87,7 +151,7 @@ function LoginForm() {
               type="email"
               required
               autoComplete="email"
-              placeholder="admin@tefa.smkn2surakarta.sch.id"
+              placeholder={activeRole.placeholder}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -97,15 +161,32 @@ function LoginForm() {
             <Label htmlFor="password" className="text-xs font-medium">
               Kata Sandi
             </Label>
-            <Input
-              id="password"
-              type="password"
-              required
-              autoComplete="current-password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+            <div className="relative">
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                required
+                autoComplete="current-password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={
+                  showPassword ? "Sembunyikan kata sandi" : "Lihat kata sandi"
+                }
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
           </div>
 
           <Button
@@ -119,10 +200,7 @@ function LoginForm() {
                 Memverifikasi...
               </>
             ) : (
-              <>
-                <Lock className="mr-2 h-4 w-4" />
-                Masuk ke Dashboard
-              </>
+              "Masuk ke Dashboard"
             )}
           </Button>
         </form>

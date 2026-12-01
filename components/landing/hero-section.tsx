@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Users, GraduationCap, Briefcase } from "lucide-react";
+import { Users, GraduationCap, Briefcase } from "lucide-react";
 
 interface HeroSectionProps {
   onOpenBriefModal: () => void;
@@ -113,10 +113,9 @@ export function HeroSection({ onOpenBriefModal }: HeroSectionProps) {
           <Button
             onClick={onOpenBriefModal}
             size="lg"
-            className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-4 text-base font-medium rounded-lg shadow-md hover:shadow-lg transition-all group"
+            className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-4 text-base font-medium rounded-lg shadow-md hover:shadow-lg transition-all"
           >
             Mulai Proyek
-            <ArrowRight className="w-5 h-5 ml-2 transition-transform group-hover:translate-x-1" />
           </Button>
 
           <Button

@@ -91,17 +91,16 @@ export function Navbar() {
             variant="outline"
             onClick={() => setIsMobileMenuOpen(true)}
             className="md:hidden"
-            aria-label="Menu Admin"
+            aria-label="Menu Navigasi"
           >
             <Menu className="w-4 h-4" />
           </Button>
           <Button
+            asChild
             size="lg"
-            onClick={() => router.push("/login")}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-2.5 text-base font-medium rounded-lg shadow-md hover:shadow-lg"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 px-6 py-2.5 text-base font-medium rounded-lg shadow-md hover:shadow-lg"
           >
-            <Menu className="w-4 h-4 mr-2" />
-            Masuk Admin
+            <Link href="/login">Masuk</Link>
           </Button>
         </div>
       </div>
@@ -109,7 +108,7 @@ export function Navbar() {
       <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
         <SheetContent side="left" className="w-64 bg-card">
           <SheetHeader>
-            <SheetTitle>Menu Admin</SheetTitle>
+            <SheetTitle>Menu</SheetTitle>
             <SheetClose />
           </SheetHeader>
           <nav className="flex flex-col gap-1 px-3 pt-2">
