@@ -1,19 +1,88 @@
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
+import { auth } from "@/lib/auth";
 import { db, isDatabaseConfigured } from "@/lib/db";
 import { projects } from "@/lib/db/schema";
+import { getStudentByUser } from "@/lib/db/queries";
 import { requireAdminSession } from "@/lib/auth-guard";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
 }
 
+async function authorizeOwnerOrAdmin(request: NextRequest, projectId: string) {
+  const session = await auth.api.getSession({ headers: request.headers });
+  if (!session) {
+    return {
+      error: NextResponse.json(
+        { error: "Unauthorized. Silakan login terlebih dahulu." },
+        { status: 401 }
+      ),
+    };
+  }
+
+  const user = session.user as { id: string; email?: string; role?: string };
+  if (user.role === "admin") {
+    return { isAdmin: true };
+  }
+
+  const [project] = await db
+    .select({ status: projects.status, submittedBy: projects.submittedBy })
+    .from(projects)
+    .where(eq(projects.id, projectId))
+    .limit(1);
+
+  if (!project) {
+    return {
+      error: NextResponse.json(
+        { error: "Proyek tidak ditemukan." },
+        { status: 404 }
+      ),
+    };
+  }
+
+  const student = await getStudentByUser(
+    String(user.id),
+    String(user.email ?? "")
+  );
+
+  if (!student || project.submittedBy !== student.id) {
+    return {
+      error: NextResponse.json(
+        { error: "Forbidden. Anda tidak memiliki akses ke proyek ini." },
+        { status: 403 }
+      ),
+    };
+  }
+
+  if (project.status !== "pending" && project.status !== "rejected") {
+    return {
+      error: NextResponse.json(
+        {
+          error:
+            "Proyek yang sudah disetujui tidak dapat diubah atau dihapus.",
+        },
+        { status: 403 }
+      ),
+    };
+  }
+
+  return { isAdmin: false };
+}
+
 export async function PUT(request: NextRequest, context: RouteContext) {
-  const unauthorized = await requireAdminSession(request);
-  if (unauthorized) return unauthorized;
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: "Database belum dikonfigurasi. Tidak dapat menyimpan data." },
+      { status: 503 }
+    );
+  }
 
   try {
     const { id } = await context.params;
+    const access = await authorizeOwnerOrAdmin(request, id);
+    if (access.error) return access.error;
+
     const body = await request.json();
     const {
       title,
@@ -33,28 +102,29 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       );
     }
 
-    if (isDatabaseConfigured()) {
-      await db
-        .update(projects)
-        .set({
-          title: String(title).trim(),
-          category: String(category).trim(),
-          description: String(description).trim(),
-          longDescription: longDescription ? String(longDescription).trim() : null,
-          techStack: Array.isArray(techStack)
-            ? JSON.stringify(techStack)
-            : JSON.stringify(
-                String(techStack || "")
-                  .split(",")
-                  .map((s) => s.trim())
-                  .filter(Boolean)
-              ),
-          liveUrl: liveUrl || null,
-          repoUrl: repoUrl || null,
-          coverImage: imageUrl || null,
-        })
-        .where(eq(projects.id, id));
-    }
+    await db
+      .update(projects)
+      .set({
+        title: String(title).trim(),
+        category: String(category).trim(),
+        description: String(description).trim(),
+        longDescription: longDescription ? String(longDescription).trim() : null,
+        techStack: Array.isArray(techStack)
+          ? JSON.stringify(techStack)
+          : JSON.stringify(
+              String(techStack || "")
+                .split(",")
+                .map((s) => s.trim())
+                .filter(Boolean)
+            ),
+        liveUrl: liveUrl || null,
+        repoUrl: repoUrl || null,
+        coverImage: imageUrl || null,
+        ...(access.isAdmin
+          ? {}
+          : { status: "pending", rejectionNote: null }),
+      })
+      .where(eq(projects.id, id));
 
     return NextResponse.json({ success: true, id });
   } catch (err) {
@@ -73,7 +143,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   try {
     const { id } = await context.params;
     const body = await request.json();
-    const { status } = body;
+    const { status, rejectionNote } = body;
 
     if (status !== "approved" && status !== "rejected") {
       return NextResponse.json(
@@ -91,7 +161,13 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
     const updated = await db
       .update(projects)
-      .set({ status })
+      .set({
+        status,
+        rejectionNote:
+          status === "rejected" && rejectionNote
+            ? String(rejectionNote).trim()
+            : null,
+      })
       .where(eq(projects.id, id))
       .returning({ id: projects.id });
 
@@ -113,14 +189,19 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 }
 
 export async function DELETE(request: NextRequest, context: RouteContext) {
-  const unauthorized = await requireAdminSession(request);
-  if (unauthorized) return unauthorized;
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: "Database belum dikonfigurasi. Tidak dapat menyimpan data." },
+      { status: 503 }
+    );
+  }
 
   try {
     const { id } = await context.params;
-    if (isDatabaseConfigured()) {
-      await db.delete(projects).where(eq(projects.id, id));
-    }
+    const access = await authorizeOwnerOrAdmin(request, id);
+    if (access.error) return access.error;
+
+    await db.delete(projects).where(eq(projects.id, id));
     return NextResponse.json({ success: true, id });
   } catch (err) {
     console.error("DELETE /api/projects/[id] error:", err);

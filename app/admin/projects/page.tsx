@@ -248,11 +248,20 @@ export default function AdminProjectsPage() {
     status: "approved" | "rejected"
   ) => {
     setErrorMsg("");
+    let rejectionNote: string | undefined;
+    if (status === "rejected") {
+      const input = window.prompt(
+        "Alasan penolakan (opsional, akan terlihat oleh siswa):"
+      );
+      if (input === null) return;
+      rejectionNote = input.trim() || undefined;
+    }
+
     try {
       const res = await fetch(`/api/projects/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status, rejectionNote }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {

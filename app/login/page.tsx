@@ -96,7 +96,7 @@ function LoginForm() {
         typeof signedInUser?.role === "string" ? signedInUser.role : ""
 
       if (signedInRole === "siswa" || signedInRole === "student") {
-        router.push("/students")
+        router.push("/student")
       } else if (signedInRole === "klien" || signedInRole === "client") {
         router.push("/client")
       } else {
