@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const id = `std-${Date.now()}`;
+    const id = `std-${crypto.randomUUID()}`;
     const skillList: string[] = Array.isArray(skills)
       ? skills
       : String(skills || "")
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
       entryYear: Number(entryYear),
       bio: bio ? String(bio).trim() : "Siswa PPLG SMK",
       avatar: avatar ? String(avatar).trim() : null,
-      email: email ? String(email).trim() : "",
+      email: email ? String(email).trim() : null,
       skills: JSON.stringify(finalSkills),
       github: github ? String(github).trim() : null,
       linkedin: linkedin ? String(linkedin).trim() : null,

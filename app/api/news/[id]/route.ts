@@ -8,14 +8,6 @@ interface RouteContext {
   params: Promise<{ id: string }>;
 }
 
-function toSlug(title: string): string {
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-");
-}
-
 export async function PUT(request: NextRequest, context: RouteContext) {
   const unauthorized = await requireAdminSession(request);
   if (unauthorized) return unauthorized;
@@ -32,19 +24,27 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       );
     }
 
-    const slug = `${toSlug(String(title))}-${Date.now().toString().slice(-4)}`;
     const authorName = author ? String(author).trim() : "Admin TeFa PPLG";
+    let existingSlug = "";
 
     if (isDatabaseConfigured()) {
-      await db
+      const [updated] = await db
         .update(news)
         .set({
           title: String(title).trim(),
-          slug,
           content: String(content).trim(),
           author: authorName,
         })
-        .where(eq(news.id, id));
+        .where(eq(news.id, id))
+        .returning({ slug: news.slug });
+
+      if (!updated) {
+        return NextResponse.json(
+          { error: "Berita tidak ditemukan." },
+          { status: 404 }
+        );
+      }
+      existingSlug = updated.slug;
     }
 
     return NextResponse.json({
@@ -53,7 +53,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       article: {
         id,
         title: String(title).trim(),
-        slug,
+        slug: existingSlug,
         content: String(content).trim(),
         author: authorName,
         createdAt: new Date().toISOString().split("T")[0],

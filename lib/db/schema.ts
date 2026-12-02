@@ -18,7 +18,7 @@ export const students = pgTable("students", {
   skills: text("skills").default("[]").notNull(),
   github: text("github"),
   linkedin: text("linkedin"),
-  email: text("email").notNull().unique(),
+  email: text("email").unique(),
   userId: text("user_id")
     .unique()
     .references(() => user.id, { onDelete: "cascade" }),

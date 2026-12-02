@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { db, isDatabaseConfigured } from "@/lib/db";
-import { projects } from "@/lib/db/schema";
+import { projectStudents, projects } from "@/lib/db/schema";
 import { getStudentByUser } from "@/lib/db/queries";
 import { requireAdminSession } from "@/lib/auth-guard";
 
@@ -93,6 +93,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       liveUrl,
       repoUrl,
       imageUrl,
+      team,
     } = body;
 
     if (!title || !description || !category) {
@@ -102,29 +103,63 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       );
     }
 
-    await db
-      .update(projects)
-      .set({
-        title: String(title).trim(),
-        category: String(category).trim(),
-        description: String(description).trim(),
-        longDescription: longDescription ? String(longDescription).trim() : null,
-        techStack: Array.isArray(techStack)
-          ? JSON.stringify(techStack)
-          : JSON.stringify(
-              String(techStack || "")
-                .split(",")
-                .map((s) => s.trim())
-                .filter(Boolean)
-            ),
-        liveUrl: liveUrl || null,
-        repoUrl: repoUrl || null,
-        coverImage: imageUrl || null,
-        ...(access.isAdmin
-          ? {}
-          : { status: "pending", rejectionNote: null }),
-      })
-      .where(eq(projects.id, id));
+    const updatedProject = await db.transaction(async (tx) => {
+      const [updated] = await tx
+        .update(projects)
+        .set({
+          title: String(title).trim(),
+          category: String(category).trim(),
+          description: String(description).trim(),
+          longDescription: longDescription ? String(longDescription).trim() : null,
+          techStack: Array.isArray(techStack)
+            ? JSON.stringify(techStack)
+            : JSON.stringify(
+                String(techStack || "")
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+              ),
+          liveUrl: liveUrl || null,
+          repoUrl: repoUrl || null,
+          coverImage: imageUrl || null,
+          ...(access.isAdmin
+            ? {}
+            : { status: "pending", rejectionNote: null }),
+        })
+        .where(eq(projects.id, id))
+        .returning({ id: projects.id });
+
+      if (!updated) return null;
+
+      if (Array.isArray(team)) {
+        await tx.delete(projectStudents).where(eq(projectStudents.projectId, id));
+        const validTeam = (
+          team as { studentId?: string; role?: string }[]
+        ).filter((m) => m.studentId);
+
+        if (validTeam.length > 0) {
+          await tx
+            .insert(projectStudents)
+            .values(
+              validTeam.map((member) => ({
+                projectId: id,
+                studentId: String(member.studentId),
+                role: member.role || "Developer",
+              }))
+            )
+            .onConflictDoNothing();
+        }
+      }
+
+      return updated;
+    });
+
+    if (!updatedProject) {
+      return NextResponse.json(
+        { error: "Proyek tidak ditemukan." },
+        { status: 404 }
+      );
+    }
 
     return NextResponse.json({ success: true, id });
   } catch (err) {

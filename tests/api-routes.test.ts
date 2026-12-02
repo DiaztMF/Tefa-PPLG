@@ -180,7 +180,7 @@ test("students POST returns 503 when DB is unconfigured", async () => {
   assert.equal(insertedValues.length, 0)
 })
 
-test("students POST stores an empty string when email is omitted", async () => {
+test("students POST stores null when email is omitted", async () => {
   databaseConfigured = true
   setSession("admin")
   insertedValues.length = 0
@@ -190,7 +190,7 @@ test("students POST stores an empty string when email is omitted", async () => {
   )
 
   assert.equal(response.status, 200)
-  assert.equal(insertedValues[0]?.email, "")
+  assert.equal(insertedValues[0]?.email, null)
 })
 
 test("students POST rejects missing name", async () => {

@@ -43,6 +43,13 @@
       "when": 1796135157229,
       "tag": "0005_adorable_victor_mancha",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796187851401,
+      "tag": "0006_great_queen_noir",
+      "breakpoints": true
     }
   ]
 }
