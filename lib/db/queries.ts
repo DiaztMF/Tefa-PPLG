@@ -406,6 +406,22 @@ export async function getProjectById(
   }
 }
 
+function mapBriefRow(row: typeof briefs.$inferSelect): BriefItem {
+  return {
+    id: row.id,
+    name: row.name,
+    org: row.org || "-",
+    whatsapp: row.whatsapp,
+    service: row.service,
+    budget: row.budget,
+    briefText: row.briefText,
+    trackingToken: row.trackingToken,
+    userId: row.userId ?? undefined,
+    status: row.status,
+    createdAt: row.createdAt.toISOString().split("T")[0],
+  };
+}
+
 export async function getBriefs(): Promise<BriefItem[]> {
   if (!isDatabaseConfigured()) {
     return mockBriefsFallback;
@@ -417,19 +433,7 @@ export async function getBriefs(): Promise<BriefItem[]> {
       .from(briefs)
       .orderBy(desc(briefs.createdAt));
 
-    return rows.map((row) => ({
-      id: row.id,
-      name: row.name,
-      org: row.org || "-",
-      whatsapp: row.whatsapp,
-      service: row.service,
-      budget: row.budget,
-      briefText: row.briefText,
-      trackingToken: row.trackingToken,
-      userId: row.userId ?? undefined,
-      status: row.status,
-      createdAt: row.createdAt.toISOString().split("T")[0],
-    }));
+    return rows.map(mapBriefRow);
   } catch (err) {
     if (process.env.NODE_ENV === "production") {
       throw err;
@@ -451,19 +455,7 @@ export async function getBriefsByUser(userId: string): Promise<BriefItem[]> {
       .where(eq(briefs.userId, userId))
       .orderBy(desc(briefs.createdAt));
 
-    return rows.map((row) => ({
-      id: row.id,
-      name: row.name,
-      org: row.org || "-",
-      whatsapp: row.whatsapp,
-      service: row.service,
-      budget: row.budget,
-      briefText: row.briefText,
-      trackingToken: row.trackingToken,
-      userId: row.userId ?? undefined,
-      status: row.status,
-      createdAt: row.createdAt.toISOString().split("T")[0],
-    }));
+    return rows.map(mapBriefRow);
   } catch (err) {
     if (process.env.NODE_ENV === "production") {
       throw err;
@@ -489,19 +481,7 @@ export async function getBriefByTrackingToken(
 
     if (!row) return null;
 
-    return {
-      id: row.id,
-      name: row.name,
-      org: row.org || "-",
-      whatsapp: row.whatsapp,
-      service: row.service,
-      budget: row.budget,
-      briefText: row.briefText,
-      trackingToken: row.trackingToken,
-      userId: row.userId ?? undefined,
-      status: row.status,
-      createdAt: row.createdAt.toISOString().split("T")[0],
-    };
+    return mapBriefRow(row);
   } catch (err) {
     if (process.env.NODE_ENV === "production") {
       throw err;

@@ -81,6 +81,7 @@ mock.module("@/lib/db", {
 
 const { POST: registerClient } = await import("../app/api/client/register/route")
 const { POST: claimBrief } = await import("../app/api/client/briefs/claim/route")
+const { DELETE: deleteBrief } = await import("../app/api/brief/[id]/route")
 const { PATCH: patchStudentProfile } = await import("../app/api/student/profile/route")
 
 test("client register forces role to klien and validates password length", async () => {
@@ -163,4 +164,52 @@ test("student profile PATCH updates complementary fields only", async () => {
   assert.equal(updatedStudentPayloads[0]?.bio, "Fullstack developer")
   assert.equal("name" in (updatedStudentPayloads[0] ?? {}), false)
   assert.equal("entryYear" in (updatedStudentPayloads[0] ?? {}), false)
+})
+
+test("DELETE /api/brief/[id] rejects non-owner client with 403", async () => {
+  databaseConfigured = true
+  session = { user: { id: "client-1", role: "klien", email: "c1@test.com" } }
+  briefRow = {
+    id: "brief-1",
+    name: "Other",
+    org: null,
+    whatsapp: "08123",
+    service: "Web Development",
+    budget: "5 - 15 Juta",
+    briefText: "Test",
+    trackingToken: "tok-123",
+    status: "Baru",
+    userId: "client-2",
+    createdAt: new Date("2026-12-01T00:00:00Z"),
+  }
+
+  const res = await deleteBrief(
+    new NextRequest("http://localhost/api/brief/brief-1", { method: "DELETE" }),
+    { params: Promise.resolve({ id: "brief-1" }) }
+  )
+  assert.equal(res.status, 403)
+})
+
+test("DELETE /api/brief/[id] rejects non-Baru brief for owner with 403", async () => {
+  databaseConfigured = true
+  session = { user: { id: "client-1", role: "klien", email: "c1@test.com" } }
+  briefRow = {
+    id: "brief-1",
+    name: "Mine",
+    org: null,
+    whatsapp: "08123",
+    service: "Web Development",
+    budget: "5 - 15 Juta",
+    briefText: "Test",
+    trackingToken: "tok-123",
+    status: "Diproses",
+    userId: "client-1",
+    createdAt: new Date("2026-12-01T00:00:00Z"),
+  }
+
+  const res = await deleteBrief(
+    new NextRequest("http://localhost/api/brief/brief-1", { method: "DELETE" }),
+    { params: Promise.resolve({ id: "brief-1" }) }
+  )
+  assert.equal(res.status, 403)
 })

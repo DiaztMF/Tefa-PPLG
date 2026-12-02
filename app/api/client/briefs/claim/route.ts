@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
-import { eq } from "drizzle-orm"
+import { and, eq, isNull } from "drizzle-orm"
 import { auth } from "@/lib/auth"
 import { db, isDatabaseConfigured } from "@/lib/db"
 import { briefs } from "@/lib/db/schema"
+import { getClientIp, isRateLimited } from "@/lib/rate-limit"
 
 export async function POST(request: NextRequest) {
   if (!isDatabaseConfigured()) {
@@ -17,6 +18,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       { error: "Unauthorized. Silakan login terlebih dahulu." },
       { status: 401 }
+    )
+  }
+
+  const ip = getClientIp(request)
+  if (await isRateLimited(`claim:${ip}`, 10, 60_000)) {
+    return NextResponse.json(
+      { error: "Terlalu banyak percobaan klaim. Coba lagi dalam 1 menit." },
+      { status: 429 }
     )
   }
 
@@ -52,10 +61,18 @@ export async function POST(request: NextRequest) {
     }
 
     if (!brief.userId) {
-      await db
+      const updated = await db
         .update(briefs)
         .set({ userId: user.id })
-        .where(eq(briefs.id, brief.id))
+        .where(and(eq(briefs.id, brief.id), isNull(briefs.userId)))
+        .returning({ id: briefs.id })
+
+      if (updated.length === 0) {
+        return NextResponse.json(
+          { error: "Brief ini sudah terhubung dengan akun klien lain." },
+          { status: 403 }
+        )
+      }
     }
 
     return NextResponse.json({

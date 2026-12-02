@@ -57,6 +57,19 @@ export default function AdminBriefsPage() {
     }
   };
 
+  const filteredBriefs = briefList.filter((b) => {
+    const matchesStatus =
+      statusFilter === "Semua" || b.status === statusFilter;
+    const q = searchQuery.trim().toLowerCase();
+    const matchesQuery =
+      !q ||
+      b.name.toLowerCase().includes(q) ||
+      b.org.toLowerCase().includes(q) ||
+      b.service.toLowerCase().includes(q) ||
+      b.briefText.toLowerCase().includes(q);
+    return matchesStatus && matchesQuery;
+  });
+
   return (
     <div className="space-y-8">
       <div className="space-y-2.5">
@@ -81,7 +94,7 @@ export default function AdminBriefsPage() {
         <div className="space-y-5 rounded-[calc(1.75rem-0.375rem)] bg-card p-6 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_12px_32px_-16px_rgba(15,23,42,0.08)]">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h3 className="font-heading text-base font-semibold text-foreground">
-              Daftar Inbound Brief ({briefList.length})
+              Daftar Inbound Brief ({filteredBriefs.length})
             </h3>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <Input
@@ -111,26 +124,15 @@ export default function AdminBriefsPage() {
           <div className="py-8 text-center text-xs text-muted-foreground">
             Memuat inbound brief...
           </div>
-        ) : briefList.length === 0 ? (
+        ) : filteredBriefs.length === 0 ? (
           <div className="py-8 text-center text-xs text-muted-foreground">
-            Belum ada brief masuk dari calon klien.
+            {briefList.length === 0
+              ? "Belum ada brief masuk dari calon klien."
+              : "Tidak ada brief yang cocok dengan filter."}
           </div>
         ) : (
           <div className="space-y-4">
-            {briefList
-              .filter((b) => {
-                const matchesStatus =
-                  statusFilter === "Semua" || b.status === statusFilter;
-                const q = searchQuery.trim().toLowerCase();
-                const matchesQuery =
-                  !q ||
-                  b.name.toLowerCase().includes(q) ||
-                  b.org.toLowerCase().includes(q) ||
-                  b.service.toLowerCase().includes(q) ||
-                  b.briefText.toLowerCase().includes(q);
-                return matchesStatus && matchesQuery;
-              })
-              .map((brief) => (
+            {filteredBriefs.map((brief) => (
               <div
                 key={brief.id}
                 className="p-5 rounded-xl bg-background border border-border space-y-3 text-xs"
