@@ -3,6 +3,7 @@ import { ArrowLeft, PhoneCall } from "lucide-react";
 import { getBriefByTrackingToken } from "@/lib/db/queries";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CopyTokenButton } from "@/components/client/copy-token-button";
 
 export const dynamic = "force-dynamic";
 
@@ -158,12 +159,13 @@ export default async function ClientBriefPage({ params }: PageProps) {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-                  <p className="text-xs text-muted-foreground">
-                    Kode Tracking:{" "}
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <span>Kode Tracking:</span>
                     <code className="rounded bg-muted px-1.5 py-0.5 text-[11px]">
                       {id}
                     </code>
-                  </p>
+                    <CopyTokenButton token={id} />
+                  </div>
                   <Button
                     asChild
                     className="rounded-full bg-emerald-600 px-5 text-white hover:bg-emerald-700"
