@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm"
 import { db, isDatabaseConfigured } from "@/lib/db"
 import { briefs } from "@/lib/db/schema"
 import { getBriefs } from "@/lib/db/queries"
+import { auth } from "@/lib/auth"
 import { isRateLimited, getClientIp } from "@/lib/rate-limit"
 import { requireAdminSession } from "@/lib/auth-guard"
 
@@ -41,6 +42,14 @@ export async function POST(request: NextRequest) {
       process.env.NEXT_PUBLIC_SCHOOL_NAME || "SMK Negeri 2 Surakarta"
 
     if (isDatabaseConfigured()) {
+      const session = await auth.api
+        .getSession({ headers: request.headers })
+        .catch(() => null)
+      const sessionUserId =
+        session?.user && typeof session.user === "object" && "id" in session.user
+          ? String(session.user.id)
+          : null
+
       await db.insert(briefs).values({
         id: briefId,
         name: String(name).trim(),
@@ -51,6 +60,7 @@ export async function POST(request: NextRequest) {
         briefText: String(brief).trim(),
         trackingToken,
         status: "Baru",
+        userId: sessionUserId,
       })
     }
 

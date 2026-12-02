@@ -67,6 +67,7 @@ export const briefs = pgTable("briefs", {
   briefText: text("brief_text").notNull(),
   trackingToken: text("tracking_token").notNull().unique(),
   status: text("status").default("Baru").notNull(),
+  userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 })
 

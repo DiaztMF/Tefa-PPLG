@@ -15,7 +15,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   try {
     const { id } = await context.params;
     const body = await request.json();
-    const { name, entryYear, bio, skills, github, linkedin, avatar } = body;
+    const { name, entryYear, bio, skills, github, linkedin, avatar, email } = body;
 
     if (!name || !entryYear) {
       return NextResponse.json(
@@ -42,6 +42,9 @@ export async function PUT(request: NextRequest, context: RouteContext) {
           entryYear: Number(entryYear),
           bio: bio ? String(bio).trim() : "Siswa PPLG SMK",
           avatar: avatar ? String(avatar).trim() : null,
+          ...(email !== undefined
+            ? { email: email ? String(email).trim() : null }
+            : {}),
           skills: JSON.stringify(finalSkills),
           github: github ? String(github).trim() : null,
           linkedin: linkedin ? String(linkedin).trim() : null,

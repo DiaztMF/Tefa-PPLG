@@ -50,6 +50,13 @@
       "when": 1796187851401,
       "tag": "0006_great_queen_noir",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796189215782,
+      "tag": "0007_tired_plazm",
+      "breakpoints": true
     }
   ]
 }

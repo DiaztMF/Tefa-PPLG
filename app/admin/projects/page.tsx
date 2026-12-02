@@ -44,7 +44,10 @@ export default function AdminProjectsPage() {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadStatusMsg, setUploadStatusMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
-  const [pendingOnly, setPendingOnly] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "pending" | "approved" | "rejected"
+  >("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [newProject, setNewProject] = useState({
@@ -287,9 +290,17 @@ export default function AdminProjectsPage() {
     }
   };
 
-  const visibleProjects = pendingOnly
-    ? projectList.filter((p) => (p.status ?? "approved") === "pending")
-    : projectList;
+  const visibleProjects = projectList.filter((p) => {
+    const status = p.status ?? "approved";
+    const matchesStatus =
+      statusFilter === "all" ? true : status === statusFilter;
+    const q = searchQuery.trim().toLowerCase();
+    const matchesQuery =
+      !q ||
+      p.title.toLowerCase().includes(q) ||
+      p.category.toLowerCase().includes(q);
+    return matchesStatus && matchesQuery;
+  });
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -571,19 +582,39 @@ export default function AdminProjectsPage() {
 
       <div className="rounded-[1.75rem] bg-slate-900/[0.03] p-1.5 ring-1 ring-slate-900/[0.06]">
         <div className="space-y-4 rounded-[calc(1.75rem-0.375rem)] bg-card p-6 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_12px_32px_-16px_rgba(15,23,42,0.08)]">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h3 className="font-heading text-base font-semibold text-foreground">
               Daftar Proyek ({visibleProjects.length})
             </h3>
-            <Button
-              variant={pendingOnly ? "default" : "outline"}
-              size="sm"
-              aria-pressed={pendingOnly}
-              onClick={() => setPendingOnly(!pendingOnly)}
-              className="shrink-0 rounded-full px-4"
-            >
-              Pending
-            </Button>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <Input
+                placeholder="Cari judul atau kategori..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="h-8 w-full sm:w-56 text-xs"
+              />
+              <div className="flex flex-wrap items-center gap-1">
+                {(
+                  [
+                    ["all", "Semua"],
+                    ["pending", "Menunggu"],
+                    ["approved", "Disetujui"],
+                    ["rejected", "Ditolak"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <Button
+                    key={key}
+                    type="button"
+                    variant={statusFilter === key ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setStatusFilter(key)}
+                    className="h-8 rounded-full px-3 text-xs"
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+            </div>
           </div>
 
         {isLoadingData ? (

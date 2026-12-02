@@ -69,11 +69,15 @@ function LoginForm() {
   )
   const activeRole = ROLE_CONFIG[selectedRole]
 
+  const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [isRegisterMode, setIsRegisterMode] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+
+  const registerActive = selectedRole === "client" && isRegisterMode
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -81,6 +85,41 @@ function LoginForm() {
     setIsLoading(true)
 
     try {
+      if (registerActive) {
+        const regRes = await fetch("/api/client/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: name.trim(),
+            email: email.trim(),
+            password,
+          }),
+        })
+        const regData = await regRes.json()
+        if (!regRes.ok || !regData.success) {
+          setErrorMessage(
+            regData.error || "Gagal mendaftarkan akun client."
+          )
+          return
+        }
+
+        const { error: signInError } = await authClient.signIn.email({
+          email: email.trim(),
+          password,
+        })
+        if (signInError) {
+          setErrorMessage(
+            signInError.message || "Akun dibuat, silakan masuk manual."
+          )
+          setIsRegisterMode(false)
+          return
+        }
+
+        router.push("/client")
+        router.refresh()
+        return
+      }
+
       const { data, error } = await authClient.signIn.email({
         email,
         password,
@@ -133,7 +172,10 @@ function LoginForm() {
         >
           <Tabs
             value={selectedRole}
-            onValueChange={(value) => setSelectedRole(value as LoginRole)}
+            onValueChange={(value) => {
+              setSelectedRole(value as LoginRole)
+              if (value !== "client") setIsRegisterMode(false)
+            }}
           >
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="admin">Admin</TabsTrigger>
@@ -141,6 +183,22 @@ function LoginForm() {
               <TabsTrigger value="client">Client</TabsTrigger>
             </TabsList>
           </Tabs>
+
+          {registerActive && (
+            <div className="space-y-2">
+              <Label htmlFor="name" className="text-xs font-medium">
+                Nama Lengkap / Instansi
+              </Label>
+              <Input
+                id="name"
+                type="text"
+                required
+                placeholder="Contoh: Budi Santoso"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </div>
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="email" className="text-xs font-medium">
@@ -199,10 +257,28 @@ function LoginForm() {
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Memverifikasi...
               </>
+            ) : registerActive ? (
+              "Daftar Akun Client"
             ) : (
               "Masuk ke Dashboard"
             )}
           </Button>
+
+          {selectedRole === "client" && (
+            <p className="text-center text-xs text-muted-foreground">
+              {isRegisterMode ? "Sudah punya akun client?" : "Belum punya akun client?"}{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsRegisterMode((prev) => !prev)
+                  setErrorMessage("")
+                }}
+                className="font-medium text-primary hover:underline"
+              >
+                {isRegisterMode ? "Masuk di sini" : "Daftar sekarang"}
+              </button>
+            </p>
+          )}
         </form>
 
         {errorMessage && (

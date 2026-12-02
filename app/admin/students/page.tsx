@@ -16,9 +16,12 @@ export default function AdminStudentsPage() {
   const [isDeletingId, setIsDeletingId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [classFilter, setClassFilter] = useState<string>("Semua");
   const [newStudent, setNewStudent] = useState({
     name: "",
     entryYear: 2024,
+    email: "",
     bio: "",
     skillsStr: "",
   });
@@ -33,7 +36,13 @@ export default function AdminStudentsPage() {
 
   const handleCancel = () => {
     setEditingId(null);
-    setNewStudent({ name: "", entryYear: 2024, bio: "", skillsStr: "" });
+    setNewStudent({
+      name: "",
+      entryYear: 2024,
+      email: "",
+      bio: "",
+      skillsStr: "",
+    });
   };
 
   const handleEdit = (student: StudentItem) => {
@@ -41,6 +50,7 @@ export default function AdminStudentsPage() {
     setNewStudent({
       name: student.name,
       entryYear: student.entryYear,
+      email: student.email ?? "",
       bio: student.bio,
       skillsStr: student.skills.join(", "),
     });
@@ -203,6 +213,20 @@ export default function AdminStudentsPage() {
           </div>
 
           <div className="space-y-2">
+            <Label className="text-xs font-medium">
+              Email Siswa (opsional, untuk tautkan akun login)
+            </Label>
+            <Input
+              type="email"
+              placeholder="Contoh: siswa@smkn2solo.sch.id"
+              value={newStudent.email}
+              onChange={(e) =>
+                setNewStudent({ ...newStudent, email: e.target.value })
+              }
+            />
+          </div>
+
+          <div className="space-y-2">
             <Label className="text-xs font-medium">Bio Singkat</Label>
             <Input
               placeholder="Contoh: Full-Stack Developer fokus Next.js dan PostgreSQL"
@@ -252,9 +276,35 @@ export default function AdminStudentsPage() {
 
       <div className="rounded-[1.75rem] bg-slate-900/[0.03] p-1.5 ring-1 ring-slate-900/[0.06]">
         <div className="space-y-4 rounded-[calc(1.75rem-0.375rem)] bg-card p-6 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_12px_32px_-16px_rgba(15,23,42,0.08)]">
-          <h3 className="font-heading text-base font-semibold text-foreground">
-            Daftar Talenta Siswa ({students.length})
-          </h3>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <h3 className="font-heading text-base font-semibold text-foreground">
+              Daftar Talenta Siswa ({students.length})
+            </h3>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <Input
+                placeholder="Cari nama atau skill..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="h-8 w-full sm:w-52 text-xs"
+              />
+              <div className="flex flex-wrap items-center gap-1">
+                {["Semua", "Kelas X", "Kelas XI", "Kelas XII", "Alumni"].map(
+                  (cls) => (
+                    <Button
+                      key={cls}
+                      type="button"
+                      variant={classFilter === cls ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setClassFilter(cls)}
+                      className="h-8 rounded-full px-3 text-xs"
+                    >
+                      {cls}
+                    </Button>
+                  )
+                )}
+              </div>
+            </div>
+          </div>
 
         {isLoading ? (
           <div className="py-8 text-center text-xs text-muted-foreground">
@@ -266,7 +316,20 @@ export default function AdminStudentsPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {students.map((std) => {
+            {students
+              .filter((std) => {
+                const classInfo = calculateStudentClass(std.entryYear);
+                const q = searchQuery.trim().toLowerCase();
+                const matchesQuery =
+                  !q ||
+                  std.name.toLowerCase().includes(q) ||
+                  std.skills.some((sk) => sk.toLowerCase().includes(q));
+                const matchesClass =
+                  classFilter === "Semua" ||
+                  classInfo.label.startsWith(classFilter);
+                return matchesQuery && matchesClass;
+              })
+              .map((std) => {
               const classInfo = calculateStudentClass(std.entryYear);
               return (
                 <div

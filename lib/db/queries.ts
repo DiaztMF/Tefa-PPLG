@@ -53,6 +53,8 @@ export interface BriefItem {
   service: string;
   budget: string;
   briefText: string;
+  trackingToken?: string;
+  userId?: string;
   status: string;
   createdAt: string;
 }
@@ -423,6 +425,8 @@ export async function getBriefs(): Promise<BriefItem[]> {
       service: row.service,
       budget: row.budget,
       briefText: row.briefText,
+      trackingToken: row.trackingToken,
+      userId: row.userId ?? undefined,
       status: row.status,
       createdAt: row.createdAt.toISOString().split("T")[0],
     }));
@@ -432,6 +436,78 @@ export async function getBriefs(): Promise<BriefItem[]> {
     }
     console.warn("Fallback getBriefs ke mock data:", err);
     return mockBriefsFallback;
+  }
+}
+
+export async function getBriefsByUser(userId: string): Promise<BriefItem[]> {
+  if (!isDatabaseConfigured()) {
+    return [];
+  }
+
+  try {
+    const rows = await db
+      .select()
+      .from(briefs)
+      .where(eq(briefs.userId, userId))
+      .orderBy(desc(briefs.createdAt));
+
+    return rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      org: row.org || "-",
+      whatsapp: row.whatsapp,
+      service: row.service,
+      budget: row.budget,
+      briefText: row.briefText,
+      trackingToken: row.trackingToken,
+      userId: row.userId ?? undefined,
+      status: row.status,
+      createdAt: row.createdAt.toISOString().split("T")[0],
+    }));
+  } catch (err) {
+    if (process.env.NODE_ENV === "production") {
+      throw err;
+    }
+    console.warn("Fallback getBriefsByUser ke array kosong:", err);
+    return [];
+  }
+}
+
+export async function getBriefByTrackingToken(
+  token: string
+): Promise<BriefItem | null> {
+  if (!isDatabaseConfigured()) {
+    return null;
+  }
+
+  try {
+    const [row] = await db
+      .select()
+      .from(briefs)
+      .where(eq(briefs.trackingToken, token))
+      .limit(1);
+
+    if (!row) return null;
+
+    return {
+      id: row.id,
+      name: row.name,
+      org: row.org || "-",
+      whatsapp: row.whatsapp,
+      service: row.service,
+      budget: row.budget,
+      briefText: row.briefText,
+      trackingToken: row.trackingToken,
+      userId: row.userId ?? undefined,
+      status: row.status,
+      createdAt: row.createdAt.toISOString().split("T")[0],
+    };
+  } catch (err) {
+    if (process.env.NODE_ENV === "production") {
+      throw err;
+    }
+    console.warn("Fallback getBriefByTrackingToken ke null:", err);
+    return null;
   }
 }
 
