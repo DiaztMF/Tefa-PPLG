@@ -98,12 +98,15 @@ export default function AdminNewsPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground">
-            Manajemen Berita & Artikel TeFa
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-2.5">
+          <span className="inline-flex w-fit items-center rounded-full bg-secondary px-3 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-primary">
+            Publikasi & Rilis
+          </span>
+          <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
+            Berita & Artikel TeFa
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Publikasikan rilis proyek, kegiatan Teaching Factory, dan kolaborasi mitra DUDI.
           </p>
         </div>
@@ -117,7 +120,7 @@ export default function AdminNewsPage() {
               setIsAdding(true);
             }
           }}
-          className="bg-primary text-primary-foreground"
+          className="h-10 rounded-full bg-primary px-5 text-primary-foreground"
         >
           <Plus className="w-4 h-4 mr-1.5" />
           {isAdding ? (editingId ? "Batal Edit" : "Batal") : "Tulis Berita Baru"}
@@ -125,16 +128,17 @@ export default function AdminNewsPage() {
       </div>
 
       {errorMsg && (
-        <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-xs">
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/10 p-3.5 text-xs text-destructive">
           {errorMsg}
         </div>
       )}
 
       {isAdding && (
-        <form
-          onSubmit={handleSubmit}
-          className="p-6 rounded-xl bg-card border border-border space-y-4 shadow-sm"
-        >
+        <div className="rounded-[1.75rem] bg-slate-900/[0.03] p-1.5 ring-1 ring-slate-900/[0.06]">
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-4 rounded-[calc(1.75rem-0.375rem)] bg-card p-6 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_12px_32px_-16px_rgba(15,23,42,0.08)]"
+          >
           <h3 className="font-heading font-semibold text-base text-foreground">
             {editingId ? "Edit Berita & Artikel" : "Form Tulis Berita Baru"}
           </h3>
@@ -174,6 +178,7 @@ export default function AdminNewsPage() {
             <Button
               type="button"
               variant="outline"
+              className="rounded-full px-5"
               onClick={() => {
                 handleCancel();
                 setIsAdding(false);
@@ -184,18 +189,20 @@ export default function AdminNewsPage() {
             <Button
               type="submit"
               disabled={isSaving}
-              className="bg-primary text-primary-foreground"
+              className="rounded-full bg-primary px-6 text-primary-foreground"
             >
               {isSaving ? "Menyimpan..." : editingId ? "Update Berita" : "Terbitkan Berita"}
             </Button>
           </div>
-        </form>
+          </form>
+        </div>
       )}
 
-      <div className="p-6 rounded-xl bg-card border border-border space-y-4 shadow-sm">
-        <h3 className="font-heading font-semibold text-base text-foreground">
-          Daftar Artikel ({articles.length})
-        </h3>
+      <div className="rounded-[1.75rem] bg-slate-900/[0.03] p-1.5 ring-1 ring-slate-900/[0.06]">
+        <div className="space-y-4 rounded-[calc(1.75rem-0.375rem)] bg-card p-6 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_12px_32px_-16px_rgba(15,23,42,0.08)]">
+          <h3 className="font-heading text-base font-semibold text-foreground">
+            Daftar Artikel ({articles.length})
+          </h3>
 
         {isLoading ? (
           <div className="py-8 text-center text-xs text-muted-foreground">
@@ -234,7 +241,7 @@ export default function AdminNewsPage() {
                     variant="outline"
                     size="sm"
                     onClick={() => handleEdit(article)}
-                    className="shrink-0"
+                    className="shrink-0 rounded-full"
                   >
                     <Pencil className="w-3.5 h-3.5 mr-1" /> Edit
                   </Button>
@@ -243,7 +250,7 @@ export default function AdminNewsPage() {
                     size="sm"
                     onClick={() => handleDelete(article.id)}
                     disabled={isDeletingId === article.id}
-                    className="shrink-0"
+                    className="shrink-0 rounded-full"
                   >
                     <Trash2 className="w-3.5 h-3.5 mr-1" />
                     {isDeletingId === article.id ? "Menghapus..." : "Hapus"}
@@ -253,6 +260,7 @@ export default function AdminNewsPage() {
             ))}
           </div>
         )}
+        </div>
       </div>
     </div>
   );

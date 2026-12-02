@@ -3,34 +3,61 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  LayoutDashboard,
   Briefcase,
-  Users,
+  ChevronsUpDown,
+  ExternalLink,
+  LayoutDashboard,
+  LogOut,
   MessageSquare,
   Newspaper,
-  LogOut,
-  Menu,
-  ExternalLink,
+  Users,
 } from "lucide-react";
-import { Logo } from "@/components/logo";
 import { authClient } from "@/lib/auth-client";
-import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/logo";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Separator } from "@/components/ui/separator";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
-const navItems = [
-  { href: "/admin", label: "Overview", icon: LayoutDashboard },
-  { href: "/admin/projects", label: "Kelola Proyek", icon: Briefcase },
-  { href: "/admin/students", label: "Data Siswa", icon: Users },
-  { href: "/admin/briefs", label: "Inbound Briefs", icon: MessageSquare },
-  { href: "/admin/news", label: "Berita & Artikel", icon: Newspaper },
-];
+const NAV_ITEMS = [
+  { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
+  { href: "/admin/projects", label: "Kelola Proyek", icon: Briefcase, exact: false },
+  { href: "/admin/students", label: "Data Siswa", icon: Users, exact: false },
+  { href: "/admin/briefs", label: "Inbound Briefs", icon: MessageSquare, exact: false },
+  { href: "/admin/news", label: "Berita & Artikel", icon: Newspaper, exact: false },
+] as const;
+
+function getPageTitle(pathname: string): string {
+  if (pathname === "/admin") return "Overview";
+  if (pathname.startsWith("/admin/projects")) return "Kelola Proyek";
+  if (pathname.startsWith("/admin/students")) return "Data Siswa";
+  if (pathname.startsWith("/admin/briefs")) return "Inbound Briefs";
+  if (pathname.startsWith("/admin/news")) return "Berita & Artikel";
+  return "Admin Studio";
+}
 
 export default function AdminLayout({
   children,
@@ -39,144 +66,156 @@ export default function AdminLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const pageTitle = getPageTitle(pathname);
 
   const handleSignOut = async () => {
     try {
       await authClient.signOut();
     } finally {
-      router.push("/login");
+      router.push("/login?role=admin");
       router.refresh();
     }
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex antialiased">
-      <aside className="fixed top-0 left-0 z-20 w-64 bg-card border-r border-border p-6 h-screen">
-        <div className="flex flex-col h-full">
-          <div className="space-y-8 flex-1 flex flex-col">
-            <Link href="/admin" className="flex items-center gap-2.5">
-              <Logo size={36} showText={true} subtitle="CMS Portal" />
-            </Link>
+    <TooltipProvider>
+      <SidebarProvider className="bg-slate-100">
+        <Sidebar variant="inset" collapsible="offcanvas" className="bg-slate-100">
+          <SidebarHeader className="px-3 py-3">
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <Logo href="/admin" size={28} showText subtitle="CMS Studio" />
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarHeader>
 
-            <nav className="space-y-1 flex-1 overflow-y-auto">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors ${
-                      isActive
-                        ? "bg-primary text-primary-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-
-          <div className="mt-auto pt-6 border-t border-border/60 space-y-3">
-            <Link
-              href="/"
-              className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <ExternalLink className="w-4 h-4" />
-              Lihat Portal Publik
-            </Link>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="flex items-center gap-2 text-xs text-destructive hover:underline transition-colors"
-            >
-              <LogOut className="w-4 h-4" />
-              Keluar Sesi Admin
-            </button>
-          </div>
-        </div>
-      </aside>
-
-      <div className="ml-64 flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-card border-b border-border px-4 sm:px-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="md:hidden"
-                  aria-label="Menu Admin"
-                >
-                  <Menu className="w-4 h-4" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-64 bg-card">
-                <SheetHeader>
-                  <SheetTitle>TeFa Admin CMS</SheetTitle>
-                </SheetHeader>
-                <nav className="flex flex-col gap-1 px-3 pt-2">
-                  {navItems.map((item) => {
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel>Manajemen Konten</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {NAV_ITEMS.map((item) => {
                     const Icon = item.icon;
-                    const isActive = pathname === item.href;
+                    const isActive = item.exact
+                      ? pathname === item.href
+                      : pathname === item.href ||
+                        pathname.startsWith(`${item.href}/`);
+
                     return (
-                      <SheetClose asChild key={item.href}>
-                        <Link
-                          href={item.href}
-                          className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium ${
-                            isActive
-                              ? "bg-primary text-primary-foreground"
-                              : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                          }`}
+                      <SidebarMenuItem key={item.href}>
+                        <SidebarMenuButton
+                          asChild
+                          isActive={isActive}
+                          tooltip={item.label}
                         >
-                          <Icon className="w-4 h-4" />
-                          {item.label}
-                        </Link>
-                      </SheetClose>
+                          <Link href={item.href}>
+                            <Icon className="h-4 w-4" />
+                            <span>{item.label}</span>
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
                     );
                   })}
-                </nav>
-                <div className="mt-auto px-3 pt-6 border-t border-border/60 space-y-3">
-                  <SheetClose asChild>
-                    <Link
-                      href="/"
-                      className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel>Portal Publik</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild tooltip="Lihat Portal Publik">
+                      <Link href="/">
+                        <ExternalLink className="h-4 w-4" />
+                        <span>Lihat Portal Publik</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+
+          <SidebarFooter>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <SidebarMenuButton
+                      size="lg"
+                      className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                     >
-                      <ExternalLink className="w-4 h-4" />
-                      Lihat Portal Publik
-                    </Link>
-                  </SheetClose>
-                  <button
-                    type="button"
-                    onClick={handleSignOut}
-                    className="flex items-center gap-2 text-xs text-destructive hover:underline transition-colors"
+                      <Avatar className="h-8 w-8 rounded-lg border border-border">
+                        <AvatarFallback className="rounded-lg bg-secondary text-xs font-semibold text-primary">
+                          AD
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="grid flex-1 text-left text-sm leading-tight">
+                        <span className="truncate font-medium">
+                          Admin TeFa PPLG
+                        </span>
+                        <span className="truncate text-xs text-muted-foreground">
+                          CMS Administrator
+                        </span>
+                      </div>
+                      <ChevronsUpDown className="ml-auto size-4" />
+                    </SidebarMenuButton>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+                    side="right"
+                    align="end"
+                    sideOffset={4}
                   >
-                    <LogOut className="w-4 h-4" />
-                    Keluar Sesi Admin
-                  </button>
-                </div>
-              </SheetContent>
-            </Sheet>
-            <div className="font-heading font-semibold text-base text-foreground">
-              Admin CMS Studio Dashboard
-            </div>
-          </div>
+                    <DropdownMenuLabel className="p-0 font-normal">
+                      <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                        <Avatar className="h-8 w-8 rounded-lg border border-border">
+                          <AvatarFallback className="rounded-lg bg-secondary text-xs font-semibold text-primary">
+                            AD
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="grid flex-1 text-left text-sm leading-tight">
+                          <span className="truncate font-medium">
+                            Admin TeFa PPLG
+                          </span>
+                          <span className="truncate text-xs text-muted-foreground">
+                            CMS Administrator
+                          </span>
+                        </div>
+                      </div>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={handleSignOut}
+                      className="text-destructive focus:text-destructive"
+                    >
+                      <LogOut className="mr-2 h-4 w-4" />
+                      Keluar Sesi Admin
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarFooter>
+        </Sidebar>
 
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-muted-foreground hidden sm:inline">
-              Admin TeFa PPLG
-            </span>
-            <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-heading font-bold text-xs">
-              AD
-            </div>
-          </div>
-        </header>
+        <SidebarInset>
+          <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-4 lg:px-6">
+            <SidebarTrigger className="-ml-1" />
+            <Separator
+              orientation="vertical"
+              className="mx-2 data-[orientation=vertical]:h-4"
+            />
+            <h1 className="text-sm font-medium text-foreground">{pageTitle}</h1>
+          </header>
 
-        <main className="flex-1 p-6 sm:p-8 overflow-y-auto">{children}</main>
-      </div>
-    </div>
+          <main className="flex-1 p-4 sm:p-6 lg:p-8">
+            <div className="mx-auto max-w-6xl">{children}</div>
+          </main>
+          <Toaster position="top-right" />
+        </SidebarInset>
+      </SidebarProvider>
+    </TooltipProvider>
   );
 }
