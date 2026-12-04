@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { nextCookies } from "better-auth/next-js"
+import { username } from "better-auth/plugins"
 import { db } from "@/lib/db"
 import * as schema from "@/lib/db/schema"
 
@@ -26,6 +27,7 @@ export const auth = betterAuth({
     storage: "database",
     customRules: {
       "/api/auth/sign-in/email": { window: 60, max: 5 },
+      "/api/auth/sign-in/username": { window: 60, max: 5 },
     },
   },
   user: {
@@ -37,5 +39,5 @@ export const auth = betterAuth({
       },
     },
   },
-  plugins: [nextCookies()],
+  plugins: [nextCookies(), username()],
 })

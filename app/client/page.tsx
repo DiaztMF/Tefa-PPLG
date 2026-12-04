@@ -1,7 +1,6 @@
 import Link from "next/link"
-import { headers } from "next/headers"
 import { ArrowUpRight } from "lucide-react"
-import { auth } from "@/lib/auth"
+import { getCachedSession } from "@/lib/auth-session"
 import { getBriefsByUser } from "@/lib/db/queries"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -12,9 +11,7 @@ import { StudentFadeIn } from "@/components/student/student-motion-shell"
 export const dynamic = "force-dynamic"
 
 export default async function ClientPage() {
-  const session = await auth.api
-    .getSession({ headers: await headers() })
-    .catch(() => null)
+  const session = await getCachedSession()
 
   const user = session?.user as
     | { id: string; name?: string | null; email?: string | null; role?: string | null }
@@ -71,12 +68,12 @@ export default async function ClientPage() {
 
       <StudentFadeIn delay={0.08}>
         <div className="rounded-[1.75rem] bg-slate-900/[0.03] p-1.5 ring-1 ring-slate-900/[0.06]">
-          <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-[calc(1.75rem-0.375rem)] bg-card shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_12px_32px_-16px_rgba(15,23,42,0.08)] lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-            <div className="p-6">
+          <div className="grid grid-cols-2 overflow-hidden rounded-[calc(1.75rem-0.375rem)] bg-card shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_12px_32px_-16px_rgba(15,23,42,0.08)] [&>*:nth-child(even)]:border-l [&>*:nth-child(even)]:border-border [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-border lg:grid-cols-4 lg:divide-x lg:divide-border lg:[&>*:nth-child(even)]:border-l-0 lg:[&>*:nth-child(n+3)]:border-t-0">
+            <div className="p-4 sm:p-6">
               <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Total Brief
               </p>
-              <p className="mt-3 font-heading text-4xl font-bold tracking-tight tabular-nums text-foreground">
+              <p className="mt-3 font-heading text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-foreground">
                 {myBriefs.length}
               </p>
               <p className="mt-1.5 text-xs text-muted-foreground">
@@ -84,11 +81,11 @@ export default async function ClientPage() {
               </p>
             </div>
 
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Baru
               </p>
-              <p className="mt-3 font-heading text-4xl font-bold tracking-tight tabular-nums text-primary">
+              <p className="mt-3 font-heading text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-primary">
                 {newCount}
               </p>
               <p className="mt-1.5 text-xs text-muted-foreground">
@@ -96,11 +93,11 @@ export default async function ClientPage() {
               </p>
             </div>
 
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Diproses
               </p>
-              <p className="mt-3 font-heading text-4xl font-bold tracking-tight tabular-nums text-amber-600">
+              <p className="mt-3 font-heading text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-amber-600">
                 {inProgressCount}
               </p>
               <p className="mt-1.5 text-xs text-muted-foreground">
@@ -108,11 +105,11 @@ export default async function ClientPage() {
               </p>
             </div>
 
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Selesai
               </p>
-              <p className="mt-3 font-heading text-4xl font-bold tracking-tight tabular-nums text-emerald-600">
+              <p className="mt-3 font-heading text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-emerald-600">
                 {doneCount}
               </p>
               <p className="mt-1.5 text-xs text-muted-foreground">

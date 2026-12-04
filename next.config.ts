@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
       "better-auth",
     ],
     webpackMemoryOptimizations: true,
+    staleTimes: {
+      dynamic: 30,
+      static: 180,
+    },
   },
   onDemandEntries: {
     maxInactiveAge: 60 * 1000,

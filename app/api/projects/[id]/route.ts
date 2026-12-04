@@ -5,6 +5,7 @@ import { db, isDatabaseConfigured } from "@/lib/db";
 import { projectStudents, projects } from "@/lib/db/schema";
 import { getStudentByUser } from "@/lib/db/queries";
 import { requireAdminSession } from "@/lib/auth-guard";
+import { deleteStorageObjectByUrl } from "@/lib/storage";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -103,6 +104,14 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       );
     }
 
+    const [existingProject] = await db
+      .select({ coverImage: projects.coverImage })
+      .from(projects)
+      .where(eq(projects.id, id))
+      .limit(1);
+
+    const nextCoverImage = imageUrl || null;
+
     const updatedProject = await db.transaction(async (tx) => {
       const [updated] = await tx
         .update(projects)
@@ -121,7 +130,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
               ),
           liveUrl: liveUrl || null,
           repoUrl: repoUrl || null,
-          coverImage: imageUrl || null,
+          coverImage: nextCoverImage,
           ...(access.isAdmin
             ? {}
             : { status: "pending", rejectionNote: null }),
@@ -159,6 +168,13 @@ export async function PUT(request: NextRequest, context: RouteContext) {
         { error: "Proyek tidak ditemukan." },
         { status: 404 }
       );
+    }
+
+    if (
+      existingProject?.coverImage &&
+      existingProject.coverImage !== nextCoverImage
+    ) {
+      await deleteStorageObjectByUrl(existingProject.coverImage);
     }
 
     return NextResponse.json({ success: true, id });
@@ -236,7 +252,14 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     const access = await authorizeOwnerOrAdmin(request, id);
     if (access.error) return access.error;
 
-    await db.delete(projects).where(eq(projects.id, id));
+    const [deletedProject] = await db
+      .delete(projects)
+      .where(eq(projects.id, id))
+      .returning({ coverImage: projects.coverImage });
+
+    if (deletedProject?.coverImage) {
+      await deleteStorageObjectByUrl(deletedProject.coverImage);
+    }
     return NextResponse.json({ success: true, id });
   } catch (err) {
     console.error("DELETE /api/projects/[id] error:", err);

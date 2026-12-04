@@ -51,7 +51,7 @@ export function ShowcaseCatalogue({ projects }: ShowcaseCatalogueProps) {
     <div className="min-h-screen bg-background text-foreground flex flex-col antialiased">
       <Navbar />
  
-      <main className="flex-1 py-12">
+      <main id="main-content" tabIndex={-1} className="flex-1 py-12 outline-none">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="space-y-4">
             <Link
@@ -74,9 +74,10 @@ export function ShowcaseCatalogue({ projects }: ShowcaseCatalogueProps) {
           <div className="p-6 rounded-xl bg-card border border-border space-y-6 shadow-sm">
             <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
               <div className="relative w-full sm:w-96">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                 <Input
                   type="text"
+                  aria-label="Cari proyek atau teknologi"
                   placeholder="Cari proyek atau teknologi..."
                   className="pl-9 bg-background"
                   value={searchQuery}
@@ -85,14 +86,15 @@ export function ShowcaseCatalogue({ projects }: ShowcaseCatalogueProps) {
               </div>
  
               {selectedTech && (
-                <div className="flex items-center gap-2 text-xs bg-secondary text-primary px-3 py-1.5 rounded-full border border-primary/20">
+                <div className="flex items-center gap-1.5 text-xs bg-secondary text-primary pl-3 pr-1.5 py-1 rounded-full border border-primary/20">
                   <span>
                     Filter Tech: <strong>{selectedTech}</strong>
                   </span>
                   <button
                     type="button"
+                    aria-label={`Hapus filter ${selectedTech}`}
                     onClick={() => setSelectedTech(null)}
-                    className="hover:text-destructive font-bold ml-1"
+                    className="inline-flex items-center justify-center min-w-6 min-h-6 rounded-full hover:text-destructive font-bold"
                   >
                     ×
                   </button>
@@ -105,6 +107,7 @@ export function ShowcaseCatalogue({ projects }: ShowcaseCatalogueProps) {
                 <button
                   type="button"
                   key={cat}
+                  aria-pressed={selectedCategory === cat}
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-4 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
                     selectedCategory === cat
@@ -119,12 +122,13 @@ export function ShowcaseCatalogue({ projects }: ShowcaseCatalogueProps) {
  
             <div className="pt-2 border-t border-border/60 flex flex-wrap items-center gap-2">
               <span className="text-xs font-medium text-muted-foreground flex items-center gap-1 mr-2">
-                <Filter className="w-3 h-3" /> Tech Tag:
+                <Filter className="w-3 h-3" aria-hidden="true" /> Tech Tag:
               </span>
               {allTechStack.map((tech) => (
                 <button
                   type="button"
                   key={tech}
+                  aria-pressed={selectedTech === tech}
                   onClick={() =>
                     setSelectedTech(selectedTech === tech ? null : tech)
                   }

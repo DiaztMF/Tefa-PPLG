@@ -136,8 +136,8 @@ export function HeroSection({ onOpenBriefModal }: HeroSectionProps) {
           viewport={{ once: true, margin: "-100px" }}
           variants={containerVariants}
         >
-          <div className="relative rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-secondary border border-primary/20 p-6 sm:p-8">
-            <div className="grid grid-cols-3 gap-4 sm:gap-8">
+          <div className="relative rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-secondary border border-primary/20 p-4 sm:p-8">
+            <div className="grid grid-cols-3 gap-2 sm:gap-8">
               {statItems.map((stat, i) => (
                 <motion.div
                   key={stat.label}
@@ -145,13 +145,13 @@ export function HeroSection({ onOpenBriefModal }: HeroSectionProps) {
                   variants={statVariants}
                   custom={i}
                 >
-                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary/10 text-primary mb-3 shrink-0">
-                    <stat.icon className="w-6 h-6" aria-hidden="true" />
+                  <div className="inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary/10 text-primary mb-2 sm:mb-3 shrink-0">
+                    <stat.icon className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
                   </div>
-                  <div className="font-heading font-bold text-3xl sm:text-4xl text-foreground tabular-nums">
+                  <div className="font-heading font-bold text-2xl sm:text-4xl text-foreground tabular-nums">
                     {stat.value.toLocaleString("id-ID")}
                   </div>
-                  <div className="text-xs text-muted-foreground font-medium mt-1">{stat.label}</div>
+                  <div className="text-[11px] sm:text-xs text-muted-foreground font-medium mt-1">{stat.label}</div>
                 </motion.div>
               ))}
             </div>

@@ -26,7 +26,7 @@ export function HomeClient({ featuredProjects }: HomeClientProps) {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col antialiased">
       <Navbar />
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <HeroSection onOpenBriefModal={() => setIsBriefModalOpen(true)} />
         <BentoServices />
         <ShowcaseHighlight projects={featuredProjects} />

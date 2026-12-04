@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Upload } from "lucide-react"
 import { toast } from "sonner"
+import { optimizeImageFile } from "@/lib/utils/optimize-image"
 import type { ProjectItem, StudentItem } from "@/lib/db/queries"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -89,8 +90,10 @@ export function StudentSubmitForm({
 
     setIsUploading(true)
     try {
+      const optimizedFile = await optimizeImageFile(file, "project")
       const formData = new FormData()
-      formData.append("file", file)
+      formData.append("file", optimizedFile)
+      formData.append("kind", "project")
       const res = await fetch("/api/upload", {
         method: "POST",
         body: formData,

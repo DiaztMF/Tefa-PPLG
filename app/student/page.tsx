@@ -1,8 +1,7 @@
 import Link from "next/link"
-import { headers } from "next/headers"
 import { AlertCircle, ArrowUpRight, Check, Circle } from "lucide-react"
-import { auth } from "@/lib/auth"
-import { ensureStudentForUser, getProjects } from "@/lib/db/queries"
+import { getCachedSession, getCachedStudent } from "@/lib/auth-session"
+import { getProjects } from "@/lib/db/queries"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -12,7 +11,7 @@ import { StudentFadeIn } from "@/components/student/student-motion-shell"
 export const dynamic = "force-dynamic"
 
 function getProfileChecklist(
-  student: NonNullable<Awaited<ReturnType<typeof ensureStudentForUser>>>
+  student: NonNullable<Awaited<ReturnType<typeof getCachedStudent>>>
 ) {
   const checks = [
     { label: "Foto profil", done: Boolean(student.avatar) },
@@ -30,7 +29,7 @@ function getProfileChecklist(
 }
 
 export default async function StudentOverviewPage() {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await getCachedSession()
   if (!session) return null
 
   const user = session.user as {
@@ -40,11 +39,11 @@ export default async function StudentOverviewPage() {
   }
 
   const [student, allProjects] = await Promise.all([
-    ensureStudentForUser({
-      id: String(user.id),
-      email: String(user.email ?? ""),
-      name: user.name,
-    }),
+    getCachedStudent(
+      String(user.id),
+      String(user.email ?? ""),
+      user.name
+    ),
     getProjects(),
   ])
 
@@ -116,12 +115,12 @@ export default async function StudentOverviewPage() {
 
       <StudentFadeIn delay={0.08}>
         <div className="rounded-[1.75rem] bg-slate-900/[0.03] p-1.5 ring-1 ring-slate-900/[0.06]">
-          <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-[calc(1.75rem-0.375rem)] bg-card shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_12px_32px_-16px_rgba(15,23,42,0.08)] lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-            <div className="p-6">
+          <div className="grid grid-cols-2 overflow-hidden rounded-[calc(1.75rem-0.375rem)] bg-card shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_12px_32px_-16px_rgba(15,23,42,0.08)] [&>*:nth-child(even)]:border-l [&>*:nth-child(even)]:border-border [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-border lg:grid-cols-4 lg:divide-x lg:divide-border lg:[&>*:nth-child(even)]:border-l-0 lg:[&>*:nth-child(n+3)]:border-t-0">
+            <div className="p-4 sm:p-6">
               <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Total Proyek
               </p>
-              <p className="mt-3 font-heading text-4xl font-bold tracking-tight tabular-nums text-foreground">
+              <p className="mt-3 font-heading text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-foreground">
                 {myProjects.length}
               </p>
               <p className="mt-1.5 text-xs text-muted-foreground">
@@ -129,11 +128,11 @@ export default async function StudentOverviewPage() {
               </p>
             </div>
 
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Disetujui
               </p>
-              <p className="mt-3 font-heading text-4xl font-bold tracking-tight tabular-nums text-emerald-600">
+              <p className="mt-3 font-heading text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-emerald-600">
                 {approvedCount}
               </p>
               <p className="mt-1.5 text-xs text-muted-foreground">
@@ -141,11 +140,11 @@ export default async function StudentOverviewPage() {
               </p>
             </div>
 
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Menunggu Review
               </p>
-              <p className="mt-3 font-heading text-4xl font-bold tracking-tight tabular-nums text-amber-600">
+              <p className="mt-3 font-heading text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-amber-600">
                 {pendingCount}
               </p>
               <p className="mt-1.5 text-xs text-muted-foreground">
@@ -153,7 +152,7 @@ export default async function StudentOverviewPage() {
               </p>
             </div>
 
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <div className="flex items-center justify-between">
                 <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Profil
@@ -162,7 +161,7 @@ export default async function StudentOverviewPage() {
                   {profileInfo?.percentage ?? 0}%
                 </span>
               </div>
-              <p className="mt-3 font-heading text-4xl font-bold tracking-tight tabular-nums text-foreground">
+              <p className="mt-3 font-heading text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-foreground">
                 {profileInfo?.completed ?? 0}
                 <span className="text-lg font-normal text-muted-foreground">
                   /{profileInfo?.checks.length ?? 5}

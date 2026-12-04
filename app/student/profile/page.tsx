@@ -1,12 +1,10 @@
-import { headers } from "next/headers"
-import { auth } from "@/lib/auth"
-import { ensureStudentForUser } from "@/lib/db/queries"
+import { getCachedSession, getCachedStudent } from "@/lib/auth-session"
 import { StudentProfileForm } from "@/components/student/student-profile-form"
 
 export const dynamic = "force-dynamic"
 
 export default async function StudentProfilePage() {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await getCachedSession()
   if (!session) return null
 
   const user = session.user as {
@@ -15,11 +13,11 @@ export default async function StudentProfilePage() {
     name?: string | null
   }
 
-  const student = await ensureStudentForUser({
-    id: String(user.id),
-    email: String(user.email ?? ""),
-    name: user.name,
-  })
+  const student = await getCachedStudent(
+    String(user.id),
+    String(user.email ?? ""),
+    user.name
+  )
 
   if (!student) return null
 

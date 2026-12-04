@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth"
 import { db, isDatabaseConfigured } from "@/lib/db"
 import { students } from "@/lib/db/schema"
 import { ensureStudentForUser } from "@/lib/db/queries"
+import { deleteStorageObjectByUrl } from "@/lib/storage"
 
 export async function GET(request: NextRequest) {
   if (!isDatabaseConfigured()) {
@@ -72,16 +73,22 @@ export async function PATCH(request: NextRequest) {
           .map((s) => s.trim())
           .filter(Boolean)
 
+    const nextAvatar = avatar ? String(avatar).trim() : null
+
     await db
       .update(students)
       .set({
-        avatar: avatar ? String(avatar).trim() : null,
+        avatar: nextAvatar,
         bio: bio ? String(bio).trim() : "",
         skills: JSON.stringify(skillList),
         github: github ? String(github).trim() : null,
         linkedin: linkedin ? String(linkedin).trim() : null,
       })
       .where(eq(students.id, student.id))
+
+    if (student.avatar && student.avatar !== nextAvatar) {
+      await deleteStorageObjectByUrl(student.avatar)
+    }
 
     const updated = await ensureStudentForUser({
       id: String(user.id),

@@ -20,7 +20,7 @@ export function Footer() {
 
           {/* Quick Links */}
           <div className="flex flex-col gap-3">
-            <h4 className="font-heading font-semibold text-sm text-foreground">Navigasi Portal</h4>
+            <h2 className="font-heading font-semibold text-sm text-foreground">Navigasi Portal</h2>
             <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
               <li><Link href="/" className="hover:text-primary transition-colors">Beranda</Link></li>
               <li><Link href="/showcase" className="hover:text-primary transition-colors">Katalog Showcase</Link></li>
@@ -31,18 +31,18 @@ export function Footer() {
 
           {/* Contact Col */}
           <div className="flex flex-col gap-3">
-            <h4 className="font-heading font-semibold text-sm text-foreground">Kontak & Studio</h4>
+            <h2 className="font-heading font-semibold text-sm text-foreground">Kontak & Studio</h2>
             <div className="flex flex-col gap-2.5 text-xs text-muted-foreground">
               <div className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
                 <span>Jl. Adi Sucipto No.33, Manahan, Kec. Banjarsari, Kota Surakarta, Jawa Tengah 57139</span>
               </div>
               <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-primary shrink-0" />
+                <Mail className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
                 <span>info@smkn2solo.sch.id</span>
               </div>
               <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-primary shrink-0" />
+                <Phone className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
                 <span>(0271) 714901</span>
               </div>
             </div>
@@ -55,9 +55,13 @@ export function Footer() {
             © {new Date().getFullYear()} Teaching Factory PPLG SMK Negeri 2 Surakarta. Hak Cipta Dilindungi Undang-Undang.
           </div>
           <div className="flex items-center gap-4">
-            <span className="hover:text-foreground cursor-pointer">Kebijakan Privasi</span>
-            <span>•</span>
-            <span className="hover:text-foreground cursor-pointer">Syarat & Ketentuan</span>
+            <Link href="/privacy" className="hover:text-foreground transition-colors">
+              Kebijakan Privasi
+            </Link>
+            <span aria-hidden="true">•</span>
+            <Link href="/terms" className="hover:text-foreground transition-colors">
+              Syarat &amp; Ketentuan
+            </Link>
           </div>
         </div>
       </div>

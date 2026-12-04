@@ -1,11 +1,6 @@
-import { headers } from "next/headers"
 import { redirect } from "next/navigation"
-import { auth } from "@/lib/auth"
-import {
-  ensureStudentForUser,
-  getProjectById,
-  getStudents,
-} from "@/lib/db/queries"
+import { getCachedSession, getCachedStudent } from "@/lib/auth-session"
+import { getProjectById, getStudents } from "@/lib/db/queries"
 import { StudentSubmitForm } from "@/components/student/student-submit-form"
 
 export const dynamic = "force-dynamic"
@@ -15,7 +10,7 @@ interface PageProps {
 }
 
 export default async function StudentSubmitPage({ searchParams }: PageProps) {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await getCachedSession()
   if (!session) return null
 
   const { edit } = await searchParams
@@ -26,11 +21,11 @@ export default async function StudentSubmitPage({ searchParams }: PageProps) {
   }
 
   const [student, allStudents, editingProject] = await Promise.all([
-    ensureStudentForUser({
-      id: String(user.id),
-      email: String(user.email ?? ""),
-      name: user.name,
-    }),
+    getCachedStudent(
+      String(user.id),
+      String(user.email ?? ""),
+      user.name
+    ),
     getStudents(),
     edit ? getProjectById(edit) : Promise.resolve(null),
   ])

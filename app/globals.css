@@ -66,6 +66,10 @@
   button:not(:disabled), [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+  :target,
+  :focus {
+    scroll-margin-top: 88px;
+  }
 }
 
 .bg-subtle-grid {
@@ -80,6 +84,9 @@
   Motion-safe animation utilities
   ============================================================ */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
   .animate-fade-up,
   .animate-stagger > * {
     animation: none !important;

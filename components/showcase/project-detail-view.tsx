@@ -35,7 +35,7 @@ export function ProjectDetailView({ project }: ProjectDetailViewProps) {
     <div className="min-h-screen bg-background text-foreground flex flex-col antialiased">
       <Navbar />
 
-      <main className="flex-1 py-12">
+      <main id="main-content" tabIndex={-1} className="flex-1 py-12 outline-none">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <Link
             href="/showcase"
@@ -68,9 +68,9 @@ export function ProjectDetailView({ project }: ProjectDetailViewProps) {
           <div className="rounded-xl border border-border bg-card overflow-hidden shadow-lg space-y-0">
             <div className="bg-muted px-4 py-3 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-red-400" />
-                <div className="w-3 h-3 rounded-full bg-yellow-400" />
-                <div className="w-3 h-3 rounded-full bg-green-400" />
+                <div className="w-3 h-3 rounded-full bg-red-400" aria-hidden="true" />
+                <div className="w-3 h-3 rounded-full bg-yellow-400" aria-hidden="true" />
+                <div className="w-3 h-3 rounded-full bg-green-400" aria-hidden="true" />
                 <span className="text-xs font-mono text-muted-foreground ml-3 truncate max-w-xs sm:max-w-sm">
                   {project.liveUrl ||
                     `https://tefa.smkn2surakarta.sch.id/${project.id}`}
@@ -82,6 +82,7 @@ export function ProjectDetailView({ project }: ProjectDetailViewProps) {
                   <div className="flex items-center bg-background rounded-lg border border-border p-0.5 text-xs mr-2">
                     <button
                       type="button"
+                      aria-pressed={previewMode === "screenshot"}
                       onClick={() => setPreviewMode("screenshot")}
                       className={`px-2.5 py-1 rounded-md flex items-center gap-1 font-medium transition-colors ${
                         previewMode === "screenshot"
@@ -89,10 +90,11 @@ export function ProjectDetailView({ project }: ProjectDetailViewProps) {
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      <ImageIcon className="w-3 h-3" /> Screenshot
+                      <ImageIcon className="w-3 h-3" aria-hidden="true" /> Screenshot
                     </button>
                     <button
                       type="button"
+                      aria-pressed={previewMode === "iframe"}
                       onClick={() => setPreviewMode("iframe")}
                       className={`px-2.5 py-1 rounded-md flex items-center gap-1 font-medium transition-colors ${
                         previewMode === "iframe"
@@ -100,7 +102,7 @@ export function ProjectDetailView({ project }: ProjectDetailViewProps) {
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      <Monitor className="w-3 h-3" /> Live iFrame
+                      <Monitor className="w-3 h-3" aria-hidden="true" /> Live iFrame
                     </button>
                   </div>
                 )}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { ProjectItem, StudentItem } from "@/lib/db/queries";
+import { optimizeImageFile } from "@/lib/utils/optimize-image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -123,11 +124,13 @@ export default function AdminProjectsPage() {
     if (!file) return;
 
     setIsUploading(true);
-    setUploadStatusMsg("Mengunggah ke Object Storage...");
+    setUploadStatusMsg("Mengoptimasi & mengunggah ke Object Storage...");
 
     try {
+      const optimizedFile = await optimizeImageFile(file, "project");
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", optimizedFile);
+      formData.append("kind", "project");
 
       const res = await fetch("/api/upload", {
         method: "POST",

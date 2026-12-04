@@ -78,7 +78,11 @@ export default async function NewsDetailPage({ params }: PageProps) {
   return (
     <>
       <JsonLd data={structuredData} />
-      <div className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6 lg:px-8">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6 lg:px-8 outline-none"
+      >
       <article className="max-w-3xl mx-auto space-y-8">
         <Link
           href="/news"
@@ -106,7 +110,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
           {article.content}
         </div>
       </article>
-    </div>
+    </main>
     </>
   );
 }

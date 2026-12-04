@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
-import { headers } from "next/headers"
-import { auth } from "@/lib/auth"
+import { getCachedSession } from "@/lib/auth-session"
 import { ClientShell } from "@/components/client/client-shell"
 
 export const metadata: Metadata = {
@@ -16,9 +15,7 @@ export const dynamic = "force-dynamic"
 export default async function ClientLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const session = await auth.api
-    .getSession({ headers: await headers() })
-    .catch(() => null)
+  const session = await getCachedSession()
 
   const user = session?.user as
     | { name?: string | null; email?: string | null; role?: string | null }

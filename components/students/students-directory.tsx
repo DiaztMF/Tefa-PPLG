@@ -45,7 +45,7 @@ export function StudentsDirectory({ students }: StudentsDirectoryProps) {
     <div className="min-h-screen bg-background text-foreground flex flex-col antialiased">
       <Navbar />
 
-      <main className="flex-1 py-12">
+      <main id="main-content" tabIndex={-1} className="flex-1 py-12 outline-none">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="space-y-4">
             <Link
@@ -68,9 +68,10 @@ export function StudentsDirectory({ students }: StudentsDirectoryProps) {
           <div className="p-6 rounded-xl bg-card border border-border space-y-4 shadow-sm">
             <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
               <div className="relative w-full sm:w-96">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                 <Input
                   type="text"
+                  aria-label="Cari nama siswa atau keahlian"
                   placeholder="Cari nama siswa atau keahlian (skills)..."
                   className="pl-9 bg-background"
                   value={searchQuery}
@@ -83,6 +84,7 @@ export function StudentsDirectory({ students }: StudentsDirectoryProps) {
                   <button
                     type="button"
                     key={flt}
+                    aria-pressed={selectedClass === flt}
                     onClick={() => setSelectedClass(flt)}
                     className={`px-4 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
                       selectedClass === flt

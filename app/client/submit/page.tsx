@@ -1,14 +1,11 @@
-import { headers } from "next/headers"
 import { redirect } from "next/navigation"
-import { auth } from "@/lib/auth"
+import { getCachedSession } from "@/lib/auth-session"
 import { ClientSubmitForm } from "@/components/client/client-submit-form"
 
 export const dynamic = "force-dynamic"
 
 export default async function ClientSubmitPage() {
-  const session = await auth.api
-    .getSession({ headers: await headers() })
-    .catch(() => null)
+  const session = await getCachedSession()
 
   if (!session) {
     redirect("/login?role=client&callbackUrl=/client/submit")

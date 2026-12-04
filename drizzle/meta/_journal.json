@@ -57,6 +57,13 @@
       "when": 1796189215782,
       "tag": "0007_tired_plazm",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796364889501,
+      "tag": "0008_mute_viper",
+      "breakpoints": true
     }
   ]
 }

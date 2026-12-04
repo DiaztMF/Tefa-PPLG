@@ -38,7 +38,7 @@ const ROLE_CONFIG: Record<
     title: "Masuk sebagai Student",
     description:
       "Kelola profil talenta dan ajukan proyek karya ke showcase TeFa PPLG.",
-    placeholder: "siswa@smkn2surakarta.sch.id",
+    placeholder: "aizat.fahim atau email@smkn2surakarta.sch.id",
   },
   client: {
     label: "Client",
@@ -120,13 +120,24 @@ function LoginForm() {
         return
       }
 
-      const { data, error } = await authClient.signIn.email({
-        email,
-        password,
-      })
+      const trimmedIdentifier = email.trim()
+      const useUsername =
+        selectedRole === "student" && !trimmedIdentifier.includes("@")
+
+      const { data, error } = useUsername
+        ? await authClient.signIn.username({
+            username: trimmedIdentifier,
+            password,
+          })
+        : await authClient.signIn.email({
+            email: trimmedIdentifier,
+            password,
+          })
 
       if (error) {
-        setErrorMessage(error.message || "Email atau kata sandi tidak valid.")
+        setErrorMessage(
+          error.message || "Username/email atau kata sandi tidak valid."
+        )
         return
       }
 
@@ -152,7 +163,11 @@ function LoginForm() {
   }
 
   return (
-    <div className="bg-subtle-grid flex min-h-screen flex-col items-center justify-center bg-background p-4 text-foreground">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="bg-subtle-grid flex min-h-screen flex-col items-center justify-center bg-background p-4 text-foreground outline-none"
+    >
       <div className="w-full max-w-md space-y-6">
         <div className="flex flex-col items-center gap-3 text-center">
           <Logo href="/" size={44} showText subtitle={activeRole.subtitle} />
@@ -202,13 +217,21 @@ function LoginForm() {
 
           <div className="space-y-2">
             <Label htmlFor="email" className="text-xs font-medium">
-              Email
+              {selectedRole === "student" && !registerActive
+                ? "Username atau Email"
+                : "Email"}
             </Label>
             <Input
               id="email"
-              type="email"
+              type={
+                selectedRole === "student" && !registerActive ? "text" : "email"
+              }
               required
-              autoComplete="email"
+              autoComplete={
+                selectedRole === "student" && !registerActive
+                  ? "username"
+                  : "email"
+              }
               placeholder={activeRole.placeholder}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -284,6 +307,7 @@ function LoginForm() {
         {errorMessage && (
           <Alert
             variant="destructive"
+            role="alert"
             className="border-destructive bg-destructive/10 text-destructive"
           >
             <AlertCircle className="h-4 w-4 text-destructive" />
@@ -303,7 +327,7 @@ function LoginForm() {
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   )
 }
 

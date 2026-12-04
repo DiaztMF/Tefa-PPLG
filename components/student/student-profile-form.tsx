@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Lock, Upload } from "lucide-react"
 import { toast } from "sonner"
+import { optimizeImageFile } from "@/lib/utils/optimize-image"
 import type { StudentItem } from "@/lib/db/queries"
 import { calculateStudentClass } from "@/lib/utils/student-class"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -41,8 +42,10 @@ export function StudentProfileForm({ student }: StudentProfileFormProps) {
 
     setIsUploading(true)
     try {
+      const optimizedFile = await optimizeImageFile(file, "avatar")
       const formData = new FormData()
-      formData.append("file", file)
+      formData.append("file", optimizedFile)
+      formData.append("kind", "avatar")
       const res = await fetch("/api/upload", {
         method: "POST",
         body: formData,

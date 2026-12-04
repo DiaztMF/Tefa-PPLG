@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db, isDatabaseConfigured } from "@/lib/db";
 import { students } from "@/lib/db/schema";
 import { requireAdminSession } from "@/lib/auth-guard";
+import { deleteStorageObjectByUrl } from "@/lib/storage";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -34,14 +35,22 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     const finalSkills =
       skillList.length > 0 ? skillList : ["HTML", "CSS", "JavaScript"];
 
+    const nextAvatar = avatar ? String(avatar).trim() : null;
+
     if (isDatabaseConfigured()) {
+      const [existingStudent] = await db
+        .select({ avatar: students.avatar })
+        .from(students)
+        .where(eq(students.id, id))
+        .limit(1);
+
       await db
         .update(students)
         .set({
           name: String(name).trim(),
           entryYear: Number(entryYear),
           bio: bio ? String(bio).trim() : "Siswa PPLG SMK",
-          avatar: avatar ? String(avatar).trim() : null,
+          avatar: nextAvatar,
           ...(email !== undefined
             ? { email: email ? String(email).trim() : null }
             : {}),
@@ -50,6 +59,10 @@ export async function PUT(request: NextRequest, context: RouteContext) {
           linkedin: linkedin ? String(linkedin).trim() : null,
         })
         .where(eq(students.id, id));
+
+      if (existingStudent?.avatar && existingStudent.avatar !== nextAvatar) {
+        await deleteStorageObjectByUrl(existingStudent.avatar);
+      }
     }
 
     return NextResponse.json({
@@ -82,7 +95,14 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
   try {
     const { id } = await context.params;
     if (isDatabaseConfigured()) {
-      await db.delete(students).where(eq(students.id, id));
+      const [deletedStudent] = await db
+        .delete(students)
+        .where(eq(students.id, id))
+        .returning({ avatar: students.avatar });
+
+      if (deletedStudent?.avatar) {
+        await deleteStorageObjectByUrl(deletedStudent.avatar);
+      }
     }
     return NextResponse.json({ success: true, id });
   } catch (err) {

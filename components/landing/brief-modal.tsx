@@ -150,7 +150,7 @@ export function BriefModal({ isOpen, onClose }: BriefModalProps) {
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-4 pt-2">
             {errorMessage && (
-              <Alert variant="destructive">
+              <Alert variant="destructive" role="alert">
                 <AlertCircle className="h-4 w-4" />
                 <AlertDescription className="text-xs">
                   {errorMessage}

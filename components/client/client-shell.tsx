@@ -112,6 +112,7 @@ export function ClientShell({ user, children }: ClientShellProps) {
                           asChild
                           isActive={isActive}
                           tooltip={item.label}
+                          className="data-[active=true]:bg-primary data-[active=true]:font-medium data-[active=true]:text-primary-foreground data-[active=true]:shadow-xs"
                         >
                           <Link href={item.href}>
                             <Icon className="h-4 w-4" />
@@ -215,7 +216,7 @@ export function ClientShell({ user, children }: ClientShellProps) {
             <h1 className="text-sm font-medium text-foreground">{pageTitle}</h1>
           </header>
 
-          <main className="flex-1 p-4 sm:p-6 lg:p-8">
+          <main id="main-content" tabIndex={-1} className="flex-1 p-4 sm:p-6 lg:p-8 outline-none">
             <div className="mx-auto max-w-6xl">{children}</div>
           </main>
           <Toaster position="top-right" />

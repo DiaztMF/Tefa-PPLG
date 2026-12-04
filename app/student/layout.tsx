@@ -1,8 +1,6 @@
 import type { Metadata } from "next"
-import { headers } from "next/headers"
 import { redirect } from "next/navigation"
-import { auth } from "@/lib/auth"
-import { ensureStudentForUser } from "@/lib/db/queries"
+import { getCachedSession, getCachedStudent } from "@/lib/auth-session"
 import { StudentShell } from "@/components/student/student-shell"
 
 export const metadata: Metadata = {
@@ -18,7 +16,7 @@ export const dynamic = "force-dynamic"
 export default async function StudentLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await getCachedSession()
   if (!session) {
     redirect("/login?role=student&callbackUrl=/student")
   }
@@ -29,11 +27,11 @@ export default async function StudentLayout({
     name?: string | null
   }
 
-  const student = await ensureStudentForUser({
-    id: String(user.id),
-    email: String(user.email ?? ""),
-    name: user.name,
-  })
+  const student = await getCachedStudent(
+    String(user.id),
+    String(user.email ?? ""),
+    user.name
+  )
 
   return <StudentShell student={student}>{children}</StudentShell>
 }
