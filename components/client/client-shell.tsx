@@ -1,16 +1,19 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import {
   ChevronsUpDown,
   ExternalLink,
   FileText,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   PlusCircle,
 } from "lucide-react"
 import { authClient } from "@/lib/auth-client"
+import { ChangePasswordDialog } from "@/components/auth/change-password-dialog"
 import { Logo } from "@/components/logo"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
@@ -45,6 +48,7 @@ interface ClientShellProps {
     name: string
     email: string
   }
+  mustChangePassword?: boolean
   children: React.ReactNode
 }
 
@@ -71,10 +75,16 @@ function getInitials(name: string): string {
     .join("")
 }
 
-export function ClientShell({ user, children }: ClientShellProps) {
+export function ClientShell({
+  user,
+  mustChangePassword = false,
+  children,
+}: ClientShellProps) {
   const pathname = usePathname()
   const router = useRouter()
   const pageTitle = getPageTitle(pathname)
+  const [isForcedOpen, setIsForcedOpen] = useState(mustChangePassword)
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false)
 
   async function handleLogout() {
     await authClient.signOut()
@@ -193,6 +203,13 @@ export function ClientShell({ user, children }: ClientShellProps) {
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
+                      onClick={() => setIsChangePasswordOpen(true)}
+                    >
+                      <KeyRound className="mr-2 h-4 w-4" />
+                      Ubah Kata Sandi
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
                       onClick={handleLogout}
                       className="text-destructive focus:text-destructive"
                     >
@@ -220,6 +237,15 @@ export function ClientShell({ user, children }: ClientShellProps) {
             <div className="mx-auto max-w-6xl">{children}</div>
           </main>
           <Toaster position="top-right" />
+          <ChangePasswordDialog
+            open={isForcedOpen}
+            forced
+            onSuccess={() => setIsForcedOpen(false)}
+          />
+          <ChangePasswordDialog
+            open={!isForcedOpen && isChangePasswordOpen}
+            onOpenChange={setIsChangePasswordOpen}
+          />
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>

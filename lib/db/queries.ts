@@ -265,7 +265,12 @@ export async function ensureStudentForUser(user: {
       skills: "[]",
       bio: "",
     })
+    .onConflictDoNothing()
     .returning();
+
+  if (!created) {
+    return getStudentByUser(user.id, user.email);
+  }
 
   return {
     id: created.id,

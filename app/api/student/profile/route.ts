@@ -6,6 +6,11 @@ import { students } from "@/lib/db/schema"
 import { ensureStudentForUser } from "@/lib/db/queries"
 import { deleteStorageObjectByUrl } from "@/lib/storage"
 
+function isStudentRole(user: { role?: unknown }): boolean {
+  const role = typeof user.role === "string" ? user.role : ""
+  return role === "siswa" || role === "student"
+}
+
 export async function GET(request: NextRequest) {
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
@@ -22,7 +27,19 @@ export async function GET(request: NextRequest) {
     )
   }
 
-  const user = session.user
+  const user = session.user as {
+    id: string
+    email?: string | null
+    name?: string | null
+    role?: unknown
+  }
+  if (!isStudentRole(user)) {
+    return NextResponse.json(
+      { error: "Forbidden. Hanya akun siswa yang memiliki profil talenta." },
+      { status: 403 }
+    )
+  }
+
   const student = await ensureStudentForUser({
     id: String(user.id),
     email: String(user.email ?? ""),
@@ -49,7 +66,19 @@ export async function PATCH(request: NextRequest) {
   }
 
   try {
-    const user = session.user
+    const user = session.user as {
+      id: string
+      email?: string | null
+      name?: string | null
+      role?: unknown
+    }
+    if (!isStudentRole(user)) {
+      return NextResponse.json(
+        { error: "Forbidden. Hanya akun siswa yang memiliki profil talenta." },
+        { status: 403 }
+      )
+    }
+
     const student = await ensureStudentForUser({
       id: String(user.id),
       email: String(user.email ?? ""),

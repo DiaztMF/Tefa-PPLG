@@ -2,8 +2,9 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { Lock, Upload } from "lucide-react"
+import { KeyRound, Lock, Upload } from "lucide-react"
 import { toast } from "sonner"
+import { ChangePasswordDialog } from "@/components/auth/change-password-dialog"
 import { optimizeImageFile } from "@/lib/utils/optimize-image"
 import type { StudentItem } from "@/lib/db/queries"
 import { calculateStudentClass } from "@/lib/utils/student-class"
@@ -30,6 +31,7 @@ export function StudentProfileForm({ student }: StudentProfileFormProps) {
   const [linkedin, setLinkedin] = useState(student.linkedin || "")
   const [isUploading, setIsUploading] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
+  const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false)
 
   const previewSkills = skillsStr
     .split(",")
@@ -263,7 +265,7 @@ export function StudentProfileForm({ student }: StudentProfileFormProps) {
                 </div>
               </div>
 
-              <div className="border-t border-border pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
                 <Button
                   type="submit"
                   disabled={isSaving}
@@ -271,11 +273,24 @@ export function StudentProfileForm({ student }: StudentProfileFormProps) {
                 >
                   {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
                 </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsPasswordDialogOpen(true)}
+                  className="rounded-full px-5"
+                >
+                  <KeyRound className="mr-2 h-4 w-4" aria-hidden="true" />
+                  Ubah Kata Sandi
+                </Button>
               </div>
             </form>
           </div>
         </StudentFadeIn>
       </div>
+      <ChangePasswordDialog
+        open={isPasswordDialogOpen}
+        onOpenChange={setIsPasswordDialogOpen}
+      />
     </div>
   )
 }

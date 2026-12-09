@@ -18,7 +18,12 @@ export default async function ClientLayout({
   const session = await getCachedSession()
 
   const user = session?.user as
-    | { name?: string | null; email?: string | null; role?: string | null }
+    | {
+        name?: string | null
+        email?: string | null
+        role?: string | null
+        mustChangePassword?: boolean | null
+      }
     | undefined
 
   const role = typeof user?.role === "string" ? user.role : ""
@@ -36,6 +41,7 @@ export default async function ClientLayout({
         name: String(user.name || user.email || "Klien TeFa"),
         email: String(user.email || ""),
       }}
+      mustChangePassword={Boolean(user.mustChangePassword)}
     >
       {children}
     </ClientShell>

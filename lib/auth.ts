@@ -37,6 +37,11 @@ export const auth = betterAuth({
         required: false,
         defaultValue: "siswa",
       },
+      mustChangePassword: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+      },
     },
   },
   plugins: [nextCookies(), username()],

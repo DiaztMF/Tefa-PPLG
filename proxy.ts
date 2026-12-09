@@ -49,11 +49,14 @@ export async function proxy(request: NextRequest) {
 
     const user = session.user as { role?: unknown } | undefined;
     const role = typeof user?.role === "string" ? user.role : "";
-    const isAllowed =
-      role === "siswa" || role === "student" || role === "admin";
+    const isAllowed = role === "siswa" || role === "student";
     if (!isAllowed) {
       const destination =
-        role === "klien" || role === "client" ? "/client" : "/";
+        role === "admin"
+          ? "/admin"
+          : role === "klien" || role === "client"
+            ? "/client"
+            : "/";
       return NextResponse.redirect(new URL(destination, request.url));
     }
   }

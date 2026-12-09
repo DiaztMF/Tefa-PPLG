@@ -25,6 +25,7 @@ export default async function StudentLayout({
     id: string
     email?: string | null
     name?: string | null
+    mustChangePassword?: boolean | null
   }
 
   const student = await getCachedStudent(
@@ -33,5 +34,12 @@ export default async function StudentLayout({
     user.name
   )
 
-  return <StudentShell student={student}>{children}</StudentShell>
+  return (
+    <StudentShell
+      student={student}
+      mustChangePassword={Boolean(user.mustChangePassword)}
+    >
+      {children}
+    </StudentShell>
+  )
 }

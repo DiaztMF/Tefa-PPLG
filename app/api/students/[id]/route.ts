@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db, isDatabaseConfigured } from "@/lib/db";
-import { students } from "@/lib/db/schema";
+import { projects, students } from "@/lib/db/schema";
 import { requireAdminSession } from "@/lib/auth-guard";
 import { deleteStorageObjectByUrl } from "@/lib/storage";
 
@@ -95,6 +95,11 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
   try {
     const { id } = await context.params;
     if (isDatabaseConfigured()) {
+      const ownedProjects = await db
+        .select({ coverImage: projects.coverImage })
+        .from(projects)
+        .where(eq(projects.submittedBy, id));
+
       const [deletedStudent] = await db
         .delete(students)
         .where(eq(students.id, id))
@@ -102,6 +107,11 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
 
       if (deletedStudent?.avatar) {
         await deleteStorageObjectByUrl(deletedStudent.avatar);
+      }
+      for (const proj of ownedProjects) {
+        if (proj.coverImage) {
+          await deleteStorageObjectByUrl(proj.coverImage);
+        }
       }
     }
     return NextResponse.json({ success: true, id });

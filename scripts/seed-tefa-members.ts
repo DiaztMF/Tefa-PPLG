@@ -98,6 +98,7 @@ async function main() {
           username: member.username,
           displayUsername: member.username,
           role: "siswa",
+          mustChangePassword: true,
         },
       })
       userId = (created.user as { id: string }).id

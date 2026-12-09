@@ -1,11 +1,13 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import {
   ChevronsUpDown,
   ExternalLink,
   FolderKanban,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   UserCircle,
@@ -13,6 +15,7 @@ import {
 } from "lucide-react"
 import { authClient } from "@/lib/auth-client"
 import type { StudentItem } from "@/lib/db/queries"
+import { ChangePasswordDialog } from "@/components/auth/change-password-dialog"
 import { Logo } from "@/components/logo"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
@@ -44,6 +47,7 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 
 interface StudentShellProps {
   student: StudentItem | null
+  mustChangePassword?: boolean
   children: React.ReactNode
 }
 
@@ -85,10 +89,16 @@ function getInitials(name: string): string {
     .join("")
 }
 
-export function StudentShell({ student, children }: StudentShellProps) {
+export function StudentShell({
+  student,
+  mustChangePassword = false,
+  children,
+}: StudentShellProps) {
   const pathname = usePathname()
   const router = useRouter()
   const pageTitle = getPageTitle(pathname)
+  const [isForcedOpen, setIsForcedOpen] = useState(mustChangePassword)
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false)
 
   async function handleLogout() {
     await authClient.signOut()
@@ -232,6 +242,12 @@ export function StudentShell({ student, children }: StudentShellProps) {
                           Profil Saya
                         </Link>
                       </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => setIsChangePasswordOpen(true)}
+                      >
+                        <KeyRound className="mr-2 h-4 w-4" />
+                        Ubah Kata Sandi
+                      </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
                         onClick={handleLogout}
@@ -264,6 +280,15 @@ export function StudentShell({ student, children }: StudentShellProps) {
             <div className="mx-auto max-w-6xl">{children}</div>
           </main>
           <Toaster position="top-right" />
+          <ChangePasswordDialog
+            open={isForcedOpen}
+            forced
+            onSuccess={() => setIsForcedOpen(false)}
+          />
+          <ChangePasswordDialog
+            open={!isForcedOpen && isChangePasswordOpen}
+            onOpenChange={setIsChangePasswordOpen}
+          />
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>
