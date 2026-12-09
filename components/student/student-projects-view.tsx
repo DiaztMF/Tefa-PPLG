@@ -155,9 +155,14 @@ export function StudentProjectsView({
               label: status,
               variant: "outline" as const,
             }
-            const isOwner = project.submittedBy === currentStudentId
-            const canEdit =
-              isOwner && (status === "pending" || status === "rejected")
+            const isTeamMember =
+              project.submittedBy === currentStudentId ||
+              project.team.some(
+                (member) => member.studentId === currentStudentId
+              )
+            const canEdit = isTeamMember
+            const canDelete =
+              isTeamMember && (status === "pending" || status === "rejected")
 
             return (
               <StudentFadeIn key={project.id} delay={0.04 * index}>
@@ -247,7 +252,7 @@ export function StudentProjectsView({
                         )}
                       </div>
 
-                      {canEdit && (
+                      {canDelete && (
                         <Button
                           type="button"
                           size="sm"

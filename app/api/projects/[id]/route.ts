@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { db, isDatabaseConfigured } from "@/lib/db";
 import { projectStudents, projects } from "@/lib/db/schema";
@@ -11,7 +11,11 @@ interface RouteContext {
   params: Promise<{ id: string }>;
 }
 
-async function authorizeOwnerOrAdmin(request: NextRequest, projectId: string) {
+async function authorizeOwnerOrAdmin(
+  request: NextRequest,
+  projectId: string,
+  action: "edit" | "delete"
+) {
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session) {
     return {
@@ -24,7 +28,7 @@ async function authorizeOwnerOrAdmin(request: NextRequest, projectId: string) {
 
   const user = session.user as { id: string; email?: string; role?: string };
   if (user.role === "admin") {
-    return { isAdmin: true };
+    return { isAdmin: true as const, currentStatus: undefined };
   }
 
   const [project] = await db
@@ -47,7 +51,22 @@ async function authorizeOwnerOrAdmin(request: NextRequest, projectId: string) {
     String(user.email ?? "")
   );
 
-  if (!student || project.submittedBy !== student.id) {
+  let isMember = Boolean(student && project.submittedBy === student.id);
+  if (student && !isMember) {
+    const [membership] = await db
+      .select({ studentId: projectStudents.studentId })
+      .from(projectStudents)
+      .where(
+        and(
+          eq(projectStudents.projectId, projectId),
+          eq(projectStudents.studentId, student.id)
+        )
+      )
+      .limit(1);
+    isMember = Boolean(membership);
+  }
+
+  if (!isMember) {
     return {
       error: NextResponse.json(
         { error: "Forbidden. Anda tidak memiliki akses ke proyek ini." },
@@ -56,19 +75,23 @@ async function authorizeOwnerOrAdmin(request: NextRequest, projectId: string) {
     };
   }
 
-  if (project.status !== "pending" && project.status !== "rejected") {
+  if (
+    action === "delete" &&
+    project.status !== "pending" &&
+    project.status !== "rejected"
+  ) {
     return {
       error: NextResponse.json(
         {
           error:
-            "Proyek yang sudah disetujui tidak dapat diubah atau dihapus.",
+            "Proyek yang sudah disetujui hanya dapat dihapus oleh admin.",
         },
         { status: 403 }
       ),
     };
   }
 
-  return { isAdmin: false };
+  return { isAdmin: false as const, currentStatus: project.status };
 }
 
 export async function PUT(request: NextRequest, context: RouteContext) {
@@ -81,7 +104,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
   try {
     const { id } = await context.params;
-    const access = await authorizeOwnerOrAdmin(request, id);
+    const access = await authorizeOwnerOrAdmin(request, id, "edit");
     if (access.error) return access.error;
 
     const body = await request.json();
@@ -131,7 +154,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
           liveUrl: liveUrl || null,
           repoUrl: repoUrl || null,
           coverImage: nextCoverImage,
-          ...(access.isAdmin
+          ...(access.isAdmin || access.currentStatus === "approved"
             ? {}
             : { status: "pending", rejectionNote: null }),
         })
@@ -249,7 +272,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
 
   try {
     const { id } = await context.params;
-    const access = await authorizeOwnerOrAdmin(request, id);
+    const access = await authorizeOwnerOrAdmin(request, id, "delete");
     if (access.error) return access.error;
 
     const [deletedProject] = await db

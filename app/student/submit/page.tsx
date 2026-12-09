@@ -30,13 +30,13 @@ export default async function StudentSubmitPage({ searchParams }: PageProps) {
     edit ? getProjectById(edit) : Promise.resolve(null),
   ])
 
-  if (
-    edit &&
-    (!editingProject ||
-      editingProject.submittedBy !== student?.id ||
-      (editingProject.status !== "pending" &&
-        editingProject.status !== "rejected"))
-  ) {
+  const canEditProject =
+    Boolean(editingProject) &&
+    Boolean(student?.id) &&
+    (editingProject?.submittedBy === student?.id ||
+      editingProject?.team.some((member) => member.studentId === student?.id))
+
+  if (edit && !canEditProject) {
     redirect("/student/projects")
   }
 

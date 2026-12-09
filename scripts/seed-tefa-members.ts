@@ -2,10 +2,14 @@ import "dotenv/config"
 import fs from "node:fs"
 import path from "node:path"
 import { eq, or } from "drizzle-orm"
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3"
 import { auth } from "@/lib/auth"
 import { db, isDatabaseConfigured } from "@/lib/db"
 import * as schema from "@/lib/db/schema"
+import {
+  detectImageMimeFromBytes,
+  optimizeImageBuffer,
+  uploadImageToStorage,
+} from "@/lib/storage"
 
 const DEFAULT_PASSWORD = "password"
 
@@ -31,53 +35,32 @@ const TEFA_MEMBERS: MemberSeed[] = [
   { name: "Ratu Dewi Kencana Sari", username: "ratu.dewi", entryYear: 2025 },
   { name: "Satrio Ernesto Utomo", username: "satrio.ernesto", entryYear: 2025 },
   { name: "Stefanus Natalino Putra Pratama", username: "stefanus.natalino", entryYear: 2025 },
+  { name: "Velove", username: "velove", entryYear: 2024 },
+  { name: "Salma", username: "salma", entryYear: 2024 },
+  { name: "Diazt Muhammad Firmansyah", username: "diazt.muhammad", entryYear: 2024 },
 ]
 
-function createS3Uploader() {
-  const s3Endpoint = process.env.S3_ENDPOINT
-  const accountId = process.env.R2_ACCOUNT_ID
-  const accessKeyId = process.env.S3_ACCESS_KEY_ID || process.env.R2_ACCESS_KEY_ID
-  const secretAccessKey =
-    process.env.S3_SECRET_ACCESS_KEY || process.env.R2_SECRET_ACCESS_KEY
-  const bucketName =
-    process.env.S3_BUCKET_NAME || process.env.R2_BUCKET_NAME || "tefa-showcase"
-  const publicUrlBase =
-    process.env.S3_PUBLIC_URL || process.env.R2_PUBLIC_URL || ""
+async function uploadOptimizedAvatar(username: string): Promise<string> {
+  const filePath = path.join(AVATARS_DIR, `${username}.jpg`)
+  const rawBuffer = fs.readFileSync(filePath)
+  const detectedMime = detectImageMimeFromBytes(rawBuffer)
+  if (!detectedMime) {
+    throw new Error(`Format gambar tidak valid untuk ${filePath}`)
+  }
 
-  if (!((s3Endpoint || accountId) && accessKeyId && secretAccessKey && publicUrlBase)) {
+  const optimized = await optimizeImageBuffer(rawBuffer, detectedMime, "avatar")
+  const key = `uploads/avatars/${username}.${optimized.extension}`
+  const url = await uploadImageToStorage({
+    body: optimized.buffer,
+    contentType: optimized.contentType,
+    key,
+  })
+
+  if (!url) {
     throw new Error("Konfigurasi Object Storage (S3/R2) di .env belum lengkap.")
   }
 
-  const endpoint = s3Endpoint
-    ? s3Endpoint.replace(/\/$/, "")
-    : `https://${accountId}.r2.cloudflarestorage.com`
-
-  const client = new S3Client({
-    region: process.env.S3_REGION || "us-east-1",
-    endpoint,
-    forcePathStyle: Boolean(s3Endpoint),
-    credentials: {
-      accessKeyId: accessKeyId!,
-      secretAccessKey: secretAccessKey!,
-    },
-  })
-
-  return async function uploadAvatar(username: string): Promise<string> {
-    const filePath = path.join(AVATARS_DIR, `${username}.jpg`)
-    const body = fs.readFileSync(filePath)
-    const key = `uploads/avatars/${username}.jpg`
-
-    await client.send(
-      new PutObjectCommand({
-        Bucket: bucketName,
-        Key: key,
-        Body: body,
-        ContentType: "image/jpeg",
-      })
-    )
-
-    return `${publicUrlBase.replace(/\/$/, "")}/${key}`
-  }
+  return url
 }
 
 async function main() {
@@ -93,11 +76,9 @@ async function main() {
     process.exit(1)
   }
 
-  const uploadAvatar = createS3Uploader()
-
   for (const member of TEFA_MEMBERS) {
     const email = `${member.username}@siswa.tefa.smkn2solo.sch.id`
-    const avatarUrl = await uploadAvatar(member.username)
+    const avatarUrl = await uploadOptimizedAvatar(member.username)
 
     const existingUser = await db.query.user.findFirst({
       where: or(
