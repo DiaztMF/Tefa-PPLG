@@ -63,6 +63,7 @@ export interface NewsItem {
   id: string;
   title: string;
   slug: string;
+  coverImage?: string;
   content: string;
   author: string;
   createdAt: string;
@@ -507,6 +508,7 @@ export async function getNews(): Promise<NewsItem[]> {
       id: row.id,
       title: row.title,
       slug: row.slug,
+      coverImage: row.coverImage ?? undefined,
       content: row.content,
       author: row.author,
       createdAt: row.createdAt.toISOString().split("T")[0],
@@ -608,6 +610,7 @@ export async function getNewsBySlug(slug: string): Promise<NewsItem | null> {
       id: row.id,
       title: row.title,
       slug: row.slug,
+      coverImage: row.coverImage ?? undefined,
       content: row.content,
       author: row.author,
       createdAt: row.createdAt.toISOString().split("T")[0],

@@ -75,6 +75,7 @@ export const news = pgTable("news", {
   id: varchar("id", { length: 64 }).primaryKey(),
   title: text("title").notNull(),
   slug: text("slug").notNull().unique(),
+  coverImage: text("cover_image"),
   content: text("content").notNull(),
   author: text("author").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),

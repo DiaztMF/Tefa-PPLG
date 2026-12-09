@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { getNews } from "@/lib/db/queries";
 import { Navbar } from "@/components/landing/navbar";
@@ -57,35 +58,48 @@ export default async function NewsListPage() {
               {articles.map((article) => (
                 <article
                   key={article.id}
-                  className="p-6 rounded-xl bg-card border border-border flex flex-col justify-between gap-4 hover:shadow-md transition-all"
+                  className="rounded-xl bg-card border border-border overflow-hidden flex flex-col justify-between hover:shadow-md transition-all"
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1 text-primary font-medium">
-                        <Newspaper className="w-3.5 h-3.5" /> Rilis TeFa
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5" /> {article.createdAt}
-                      </span>
+                  <div>
+                    {article.coverImage && (
+                      <div className="relative h-48 w-full bg-muted border-b border-border overflow-hidden">
+                        <Image
+                          src={article.coverImage}
+                          alt={article.title}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 50vw"
+                          className="object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className="p-6 space-y-3">
+                      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                        <span className="inline-flex items-center gap-1 text-primary font-medium">
+                          <Newspaper className="w-3.5 h-3.5" aria-hidden="true" /> Rilis TeFa
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="w-3.5 h-3.5" aria-hidden="true" /> {article.createdAt}
+                        </span>
+                      </div>
+                      <h2 className="font-heading font-semibold text-xl text-foreground">
+                        {article.title}
+                      </h2>
+                      <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed">
+                        {article.content}
+                      </p>
                     </div>
-                    <h2 className="font-heading font-semibold text-xl text-foreground">
-                      {article.title}
-                    </h2>
-                    <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed">
-                      {article.content}
-                    </p>
                   </div>
 
-                  <div className="pt-4 border-t border-border/60 flex items-center justify-between text-xs">
+                  <div className="px-6 py-4 border-t border-border/60 flex items-center justify-between text-xs">
                     <span className="inline-flex items-center gap-1 text-muted-foreground">
-                      <User className="w-3.5 h-3.5" /> {article.author}
+                      <User className="w-3.5 h-3.5" aria-hidden="true" /> {article.author}
                     </span>
                     <Link
                       href={`/news/${article.slug}`}
                       className="inline-flex items-center font-medium text-primary hover:underline gap-1"
                     >
                       Baca Selengkapnya
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </Link>
                   </div>
                 </article>

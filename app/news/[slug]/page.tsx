@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getNewsBySlug } from "@/lib/db/queries";
@@ -31,6 +32,7 @@ export async function generateMetadata({
       description,
       url: `/news/${article.slug}`,
       type: "article",
+      ...(article.coverImage ? { images: [article.coverImage] } : {}),
     },
   };
 }
@@ -51,6 +53,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
         "@type": "NewsArticle",
         headline: article.title,
         description: article.content.slice(0, 150),
+        ...(article.coverImage ? { image: [article.coverImage] } : {}),
         datePublished: new Date(article.createdAt).toISOString(),
         url: `${baseUrl}/news/${article.slug}`,
       },
@@ -105,6 +108,19 @@ export default async function NewsDetailPage({ params }: PageProps) {
             {article.title}
           </h1>
         </header>
+
+        {article.coverImage && (
+          <div className="relative h-64 sm:h-80 w-full overflow-hidden rounded-2xl border border-border bg-muted">
+            <Image
+              src={article.coverImage}
+              alt={article.title}
+              fill
+              sizes="(max-width: 768px) 100vw, 768px"
+              className="object-cover"
+              priority
+            />
+          </div>
+        )}
 
         <div className="p-6 sm:p-8 rounded-2xl bg-card border border-border text-sm sm:text-base text-foreground leading-relaxed whitespace-pre-line">
           {article.content}

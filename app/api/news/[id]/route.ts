@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db, isDatabaseConfigured } from "@/lib/db";
 import { news } from "@/lib/db/schema";
 import { requireAdminSession } from "@/lib/auth-guard";
+import { deleteStorageObjectByUrl } from "@/lib/storage";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -15,7 +16,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   try {
     const { id } = await context.params;
     const body = await request.json();
-    const { title, content, author } = body;
+    const { title, content, author, coverImage } = body;
 
     if (!title || !content) {
       return NextResponse.json(
@@ -25,13 +26,21 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     }
 
     const authorName = author ? String(author).trim() : "Admin TeFa PPLG";
+    const nextCoverImage = coverImage ? String(coverImage).trim() : null;
     let existingSlug = "";
 
     if (isDatabaseConfigured()) {
+      const [existing] = await db
+        .select({ coverImage: news.coverImage })
+        .from(news)
+        .where(eq(news.id, id))
+        .limit(1);
+
       const [updated] = await db
         .update(news)
         .set({
           title: String(title).trim(),
+          coverImage: nextCoverImage,
           content: String(content).trim(),
           author: authorName,
         })
@@ -45,6 +54,10 @@ export async function PUT(request: NextRequest, context: RouteContext) {
         );
       }
       existingSlug = updated.slug;
+
+      if (existing?.coverImage && existing.coverImage !== nextCoverImage) {
+        await deleteStorageObjectByUrl(existing.coverImage);
+      }
     }
 
     return NextResponse.json({
@@ -54,6 +67,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
         id,
         title: String(title).trim(),
         slug: existingSlug,
+        coverImage: nextCoverImage ?? undefined,
         content: String(content).trim(),
         author: authorName,
         createdAt: new Date().toISOString().split("T")[0],
@@ -75,7 +89,14 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
   try {
     const { id } = await context.params;
     if (isDatabaseConfigured()) {
-      await db.delete(news).where(eq(news.id, id));
+      const [deleted] = await db
+        .delete(news)
+        .where(eq(news.id, id))
+        .returning({ coverImage: news.coverImage });
+
+      if (deleted?.coverImage) {
+        await deleteStorageObjectByUrl(deleted.coverImage);
+      }
     }
     return NextResponse.json({ success: true, id });
   } catch (err) {

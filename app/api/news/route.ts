@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { title, content, author } = body;
+    const { title, content, author, coverImage } = body;
 
     if (!title || !content) {
       return NextResponse.json(
@@ -35,12 +35,14 @@ export async function POST(request: NextRequest) {
     const id = `news-${crypto.randomUUID()}`;
     const slug = `${toSlug(String(title))}-${crypto.randomUUID().slice(0, 8)}`;
     const authorName = author ? String(author).trim() : "Admin TeFa PPLG";
+    const normalizedCover = coverImage ? String(coverImage).trim() : null;
 
     if (isDatabaseConfigured()) {
       await db.insert(news).values({
         id,
         title: String(title).trim(),
         slug,
+        coverImage: normalizedCover,
         content: String(content).trim(),
         author: authorName,
       });
@@ -52,6 +54,7 @@ export async function POST(request: NextRequest) {
         id,
         title: String(title).trim(),
         slug,
+        coverImage: normalizedCover ?? undefined,
         content: String(content).trim(),
         author: authorName,
         createdAt: new Date().toISOString().split("T")[0],

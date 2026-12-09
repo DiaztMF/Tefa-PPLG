@@ -1,22 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import type { NewsItem } from "@/lib/db/queries";
+import { optimizeImageFile } from "@/lib/utils/optimize-image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Plus, Pencil, Trash2, Calendar, User } from "lucide-react";
+import { Plus, Pencil, Trash2, Calendar, User, Upload, X } from "lucide-react";
 
 export default function AdminNewsPage() {
   const [articles, setArticles] = useState<NewsItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [isDeletingId, setIsDeletingId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState({ title: "", author: "", content: "" });
+  const [form, setForm] = useState({
+    title: "",
+    author: "",
+    coverImage: "",
+    content: "",
+  });
 
   useEffect(() => {
     fetch("/api/news")
@@ -28,13 +36,46 @@ export default function AdminNewsPage() {
 
   const handleCancel = () => {
     setEditingId(null);
-    setForm({ title: "", author: "", content: "" });
+    setForm({ title: "", author: "", coverImage: "", content: "" });
   };
 
   const handleEdit = (article: NewsItem) => {
     setEditingId(article.id);
-    setForm({ title: article.title, author: article.author, content: article.content });
+    setForm({
+      title: article.title,
+      author: article.author,
+      coverImage: article.coverImage || "",
+      content: article.content,
+    });
     setIsAdding(true);
+  };
+
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    setErrorMsg("");
+    try {
+      const optimizedFile = await optimizeImageFile(file, "project");
+      const formData = new FormData();
+      formData.append("file", optimizedFile);
+      formData.append("kind", "project");
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        setErrorMsg(data.error || "Gagal mengunggah gambar cover berita.");
+        return;
+      }
+      setForm((prev) => ({ ...prev, coverImage: data.url }));
+    } catch {
+      setErrorMsg("Terjadi kesalahan koneksi saat mengunggah cover.");
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -164,6 +205,57 @@ export default function AdminNewsPage() {
           </div>
 
           <div className="space-y-2">
+            <Label htmlFor="news-cover" className="text-xs font-medium">
+              Banner / Thumbnail Berita (Opsional)
+            </Label>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+              <label className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-xs font-medium text-foreground hover:bg-secondary">
+                <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                {isUploading ? "Mengunggah..." : "Upload Gambar Cover"}
+                <input
+                  id="news-cover"
+                  type="file"
+                  accept="image/*"
+                  disabled={isUploading}
+                  onChange={handleCoverUpload}
+                  className="sr-only"
+                />
+              </label>
+              <Input
+                type="url"
+                aria-label="URL Banner Berita"
+                placeholder="Atau tempel URL gambar..."
+                value={form.coverImage}
+                onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
+                className="flex-1"
+              />
+              {form.coverImage && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setForm({ ...form, coverImage: "" })}
+                  aria-label="Hapus gambar cover"
+                  className="shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              )}
+            </div>
+            {form.coverImage && (
+              <div className="relative mt-2 h-40 w-full max-w-sm overflow-hidden rounded-lg border border-border bg-muted">
+                <Image
+                  src={form.coverImage}
+                  alt="Preview cover berita"
+                  fill
+                  sizes="(max-width: 640px) 100vw, 384px"
+                  className="object-cover"
+                />
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-2">
             <Label className="text-xs font-medium">Isi Berita *</Label>
             <Textarea
               required
@@ -219,7 +311,19 @@ export default function AdminNewsPage() {
                 key={article.id}
                 className="p-4 rounded-lg bg-background border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
               >
-                <div className="space-y-1 max-w-2xl">
+                <div className="flex items-start gap-4 max-w-2xl">
+                  {article.coverImage && (
+                    <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-md border border-border bg-muted hidden sm:block">
+                      <Image
+                        src={article.coverImage}
+                        alt={article.title}
+                        fill
+                        sizes="96px"
+                        className="object-cover"
+                      />
+                    </div>
+                  )}
+                  <div className="space-y-1">
                   <div className="font-heading font-semibold text-sm text-foreground">
                     {article.title}
                   </div>
@@ -234,6 +338,7 @@ export default function AdminNewsPage() {
                   <p className="text-muted-foreground line-clamp-2">
                     {article.content}
                   </p>
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
