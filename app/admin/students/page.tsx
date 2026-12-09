@@ -1,18 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import type { StudentItem } from "@/lib/db/queries";
 import { calculateStudentClass } from "@/lib/utils/student-class";
+import { optimizeImageFile } from "@/lib/utils/optimize-image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Upload, X } from "lucide-react";
 
 export default function AdminStudentsPage() {
   const [students, setStudents] = useState<StudentItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [isDeletingId, setIsDeletingId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -20,7 +23,8 @@ export default function AdminStudentsPage() {
   const [classFilter, setClassFilter] = useState<string>("Semua");
   const [newStudent, setNewStudent] = useState({
     name: "",
-    entryYear: 2024,
+    entryYear: 2025,
+    avatar: "",
     email: "",
     bio: "",
     skillsStr: "",
@@ -38,7 +42,8 @@ export default function AdminStudentsPage() {
     setEditingId(null);
     setNewStudent({
       name: "",
-      entryYear: 2024,
+      entryYear: 2025,
+      avatar: "",
       email: "",
       bio: "",
       skillsStr: "",
@@ -50,10 +55,41 @@ export default function AdminStudentsPage() {
     setNewStudent({
       name: student.name,
       entryYear: student.entryYear,
+      avatar: student.avatar || "",
       email: student.email ?? "",
       bio: student.bio,
       skillsStr: student.skills.join(", "),
     });
+    setIsAdding(true);
+  };
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    setErrorMsg("");
+    try {
+      const optimizedFile = await optimizeImageFile(file, "avatar");
+      const formData = new FormData();
+      formData.append("file", optimizedFile);
+      formData.append("kind", "avatar");
+
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        setErrorMsg(data.error || "Gagal mengunggah foto avatar.");
+        return;
+      }
+      setNewStudent((prev) => ({ ...prev, avatar: data.url }));
+    } catch {
+      setErrorMsg("Terjadi kesalahan koneksi saat mengunggah foto.");
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   const handleAddStudent = async (e: React.FormEvent) => {
@@ -74,6 +110,8 @@ export default function AdminStudentsPage() {
           body: JSON.stringify({
             name: newStudent.name,
             entryYear: Number(newStudent.entryYear),
+            avatar: newStudent.avatar || null,
+            email: newStudent.email || null,
             bio: newStudent.bio,
             skills,
           }),
@@ -93,6 +131,8 @@ export default function AdminStudentsPage() {
           body: JSON.stringify({
             name: newStudent.name,
             entryYear: Number(newStudent.entryYear),
+            avatar: newStudent.avatar || null,
+            email: newStudent.email || null,
             bio: newStudent.bio,
             skills,
           }),
@@ -209,6 +249,48 @@ export default function AdminStudentsPage() {
                   })
                 }
               />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="admin-student-avatar" className="text-xs font-medium">
+              Foto Profil / Avatar (Opsional)
+            </Label>
+            <div className="flex flex-wrap items-center gap-3">
+              {newStudent.avatar && (
+                <div className="relative h-12 w-12 overflow-hidden rounded-full border border-border bg-secondary shrink-0">
+                  <Image
+                    src={newStudent.avatar}
+                    alt={newStudent.name || "Preview avatar"}
+                    fill
+                    sizes="48px"
+                    className="object-cover"
+                  />
+                </div>
+              )}
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-xs font-medium text-foreground hover:bg-secondary">
+                <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                {isUploading ? "Mengunggah..." : "Upload Foto (Auto WebP)"}
+                <input
+                  id="admin-student-avatar"
+                  type="file"
+                  accept="image/*"
+                  disabled={isUploading}
+                  onChange={handleAvatarUpload}
+                  className="sr-only"
+                />
+              </label>
+              {newStudent.avatar && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setNewStudent({ ...newStudent, avatar: "" })}
+                  aria-label="Hapus foto avatar"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              )}
             </div>
           </div>
 
@@ -336,22 +418,37 @@ export default function AdminStudentsPage() {
                   key={std.id}
                   className="p-4 rounded-lg bg-background border border-border flex items-center justify-between gap-4 text-xs"
                 >
-                  <div className="space-y-1">
-                    <div className="font-heading font-semibold text-sm text-foreground">
-                      {std.name}
+                  <div className="flex items-start gap-3">
+                    <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-border bg-secondary flex items-center justify-center font-heading font-semibold text-primary">
+                      {std.avatar ? (
+                        <Image
+                          src={std.avatar}
+                          alt={std.name}
+                          fill
+                          sizes="44px"
+                          className="object-cover"
+                        />
+                      ) : (
+                        std.name.substring(0, 2).toUpperCase()
+                      )}
                     </div>
-                    <div className="text-muted-foreground">
-                      Tahun Masuk: {std.entryYear}
-                    </div>
-                    <div className="flex flex-wrap gap-1 pt-1">
-                      {std.skills.map((sk, idx) => (
-                        <span
-                          key={idx}
-                          className="px-2 py-0.5 rounded bg-secondary text-primary font-medium text-[10px]"
-                        >
-                          {sk}
-                        </span>
-                      ))}
+                    <div className="space-y-1">
+                      <div className="font-heading font-semibold text-sm text-foreground">
+                        {std.name}
+                      </div>
+                      <div className="text-muted-foreground">
+                        Tahun Masuk: {std.entryYear}
+                      </div>
+                      <div className="flex flex-wrap gap-1 pt-1">
+                        {std.skills.map((sk, idx) => (
+                          <span
+                            key={idx}
+                            className="px-2 py-0.5 rounded bg-secondary text-primary font-medium text-[10px]"
+                          >
+                            {sk}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   </div>
 

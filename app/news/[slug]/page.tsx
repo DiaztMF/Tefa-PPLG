@@ -2,8 +2,16 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getNewsBySlug } from "@/lib/db/queries";
-import { ArrowLeft, Calendar, User } from "lucide-react";
+import { ArrowLeft, ArrowRight, Calendar, Clock } from "lucide-react";
+import { getNews, getNewsBySlug } from "@/lib/db/queries";
+import {
+  estimateReadingMinutes,
+  getAuthorInitials,
+} from "@/lib/utils/reading-time";
+import { Navbar } from "@/components/landing/navbar";
+import { Footer } from "@/components/landing/footer";
+import { ReadingProgress } from "@/components/news/reading-progress";
+import { ShareArticleButton } from "@/components/news/share-article-button";
 import { JsonLd } from "@/components/seo/json-ld";
 
 export const dynamic = "force-dynamic";
@@ -39,11 +47,24 @@ export async function generateMetadata({
 
 export default async function NewsDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const article = await getNewsBySlug(slug);
+  const [article, allArticles] = await Promise.all([
+    getNewsBySlug(slug),
+    getNews(),
+  ]);
 
   if (!article) {
     notFound();
   }
+
+  const relatedArticles = allArticles
+    .filter((item) => item.slug !== article.slug)
+    .slice(0, 2);
+
+  const readingMinutes = estimateReadingMinutes(article.content);
+  const blocks = article.content
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .filter(Boolean);
 
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
   const structuredData = {
@@ -81,52 +102,159 @@ export default async function NewsDetailPage({ params }: PageProps) {
   return (
     <>
       <JsonLd data={structuredData} />
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6 lg:px-8 outline-none"
-      >
-      <article className="max-w-3xl mx-auto space-y-8">
-        <Link
-          href="/news"
-          className="inline-flex items-center text-xs font-medium text-muted-foreground hover:text-primary transition-colors gap-1.5"
+      <div className="min-h-screen bg-background text-foreground flex flex-col antialiased">
+        <ReadingProgress />
+        <Navbar />
+
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 py-10 sm:py-14 px-4 sm:px-6 lg:px-8 outline-none"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          Kembali ke Daftar Berita
-        </Link>
+          <article className="max-w-3xl mx-auto space-y-8">
+            <Link
+              href="/news"
+              className="inline-flex items-center text-xs font-medium text-muted-foreground hover:text-primary transition-colors gap-1.5"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              Kembali ke Daftar Berita
+            </Link>
 
-        <header className="space-y-4">
-          <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5" /> {article.createdAt}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <User className="w-3.5 h-3.5" /> {article.author}
-            </span>
-          </div>
-          <h1 className="font-heading font-bold text-3xl sm:text-4xl text-foreground leading-tight">
-            {article.title}
-          </h1>
-        </header>
+            <header className="space-y-6">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                <span className="inline-flex items-center rounded-full bg-secondary px-3 py-1 font-medium text-primary">
+                  Jurnal TeFa PPLG
+                </span>
+                <span className="inline-flex items-center gap-1 font-mono">
+                  <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+                  {article.createdAt}
+                </span>
+                <span className="inline-flex items-center gap-1 font-mono">
+                  <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                  {readingMinutes} menit baca
+                </span>
+              </div>
 
-        {article.coverImage && (
-          <div className="relative h-64 sm:h-80 w-full overflow-hidden rounded-2xl border border-border bg-muted">
-            <Image
-              src={article.coverImage}
-              alt={article.title}
-              fill
-              sizes="(max-width: 768px) 100vw, 768px"
-              className="object-cover"
-              priority
-            />
-          </div>
-        )}
+              <h1 className="font-heading font-bold text-3xl sm:text-4xl lg:text-[40px] text-foreground leading-[1.18] tracking-tight text-balance">
+                {article.title}
+              </h1>
 
-        <div className="p-6 sm:p-8 rounded-2xl bg-card border border-border text-sm sm:text-base text-foreground leading-relaxed whitespace-pre-line">
-          {article.content}
-        </div>
-      </article>
-    </main>
+              {/* Editorial Byline */}
+              <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-border/70">
+                <div className="flex items-center gap-3">
+                  <div
+                    aria-hidden="true"
+                    className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-xs font-heading font-bold text-primary border border-border"
+                  >
+                    {getAuthorInitials(article.author)}
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-foreground">
+                      {article.author}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Teaching Factory PPLG SMKN 2 Surakarta
+                    </p>
+                  </div>
+                </div>
+
+                <ShareArticleButton title={article.title} />
+              </div>
+            </header>
+
+            {article.coverImage && (
+              <div className="relative h-64 sm:h-96 w-full overflow-hidden rounded-2xl border border-border bg-muted shadow-xs">
+                <Image
+                  src={article.coverImage}
+                  alt={article.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 768px"
+                  className="object-cover"
+                  priority
+                />
+              </div>
+            )}
+
+            {/* Optimal Reading Measure (65-72 chars) */}
+            <div className="mx-auto max-w-[68ch] space-y-6 text-[17px] sm:text-[18px] leading-[1.78] text-slate-800">
+              {blocks.map((block, index) => {
+                const lines = block
+                  .split("\n")
+                  .map((line) => line.trim())
+                  .filter(Boolean);
+                const isNumberedList =
+                  lines.length > 1 && lines.every((l) => /^\d+\.\s+/.test(l));
+
+                if (isNumberedList) {
+                  return (
+                    <ol
+                      key={index}
+                      className="space-y-3 rounded-2xl border border-border bg-card p-5 sm:p-6 list-decimal list-inside marker:font-semibold marker:text-primary"
+                    >
+                      {lines.map((line, lineIdx) => (
+                        <li
+                          key={lineIdx}
+                          className="text-[16px] sm:text-[17px] leading-relaxed text-slate-800"
+                        >
+                          {line.replace(/^\d+\.\s+/, "")}
+                        </li>
+                      ))}
+                    </ol>
+                  );
+                }
+
+                return (
+                  <p key={index} className="whitespace-pre-line">
+                    {block}
+                  </p>
+                );
+              })}
+            </div>
+
+            {relatedArticles.length > 0 && (
+              <section
+                aria-labelledby="related-news-heading"
+                className="pt-10 border-t border-border space-y-5"
+              >
+                <h2
+                  id="related-news-heading"
+                  className="font-heading text-xl font-semibold text-foreground"
+                >
+                  Baca Artikel Lainnya
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  {relatedArticles.map((rel) => (
+                    <Link
+                      key={rel.id}
+                      href={`/news/${rel.slug}`}
+                      className="group rounded-2xl border border-border bg-card p-5 flex flex-col justify-between gap-3 hover:border-primary/40 hover:shadow-sm transition-all"
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
+                          <span>{rel.createdAt}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>
+                            {estimateReadingMinutes(rel.content)} menit baca
+                          </span>
+                        </div>
+                        <h3 className="font-heading font-semibold text-base text-foreground group-hover:text-primary transition-colors line-clamp-2">
+                          {rel.title}
+                        </h3>
+                      </div>
+                      <span className="inline-flex items-center text-xs font-medium text-primary gap-1">
+                        Baca artikel
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+          </article>
+        </main>
+
+        <Footer />
+      </div>
     </>
   );
 }
