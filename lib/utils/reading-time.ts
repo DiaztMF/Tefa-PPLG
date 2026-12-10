@@ -1,5 +1,15 @@
+export function stripMarkdownImages(content: string): string {
+  return content
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, "")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 export function estimateReadingMinutes(content: string): number {
-  const words = content.trim().split(/\s+/).filter(Boolean).length;
+  const plainText = stripMarkdownImages(content);
+  const words = plainText.split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 200));
 }
 

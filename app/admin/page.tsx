@@ -21,10 +21,10 @@ export default async function AdminOverviewPage() {
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-3">
             <span className="inline-flex w-fit items-center rounded-full bg-secondary px-3 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-primary">
-              Admin CMS Studio
+              Admin CMS
             </span>
             <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Ringkasan Studio
+              Ringkasan Portal
             </h1>
             <p className="text-sm text-muted-foreground">
               Kelola portofolio karya siswa, direktori talenta, dan prospek pesanan proyek industri.

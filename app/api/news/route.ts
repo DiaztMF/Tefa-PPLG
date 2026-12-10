@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
 
     const id = `news-${crypto.randomUUID()}`;
     const slug = `${toSlug(String(title))}-${crypto.randomUUID().slice(0, 8)}`;
-    const authorName = author ? String(author).trim() : "Admin TeFa PPLG";
+    const authorName = author ? String(author).trim() : "Tim TeFa PPLG";
     const normalizedCover = coverImage ? String(coverImage).trim() : null;
 
     if (isDatabaseConfigured()) {

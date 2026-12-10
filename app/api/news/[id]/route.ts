@@ -25,7 +25,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       );
     }
 
-    const authorName = author ? String(author).trim() : "Admin TeFa PPLG";
+    const authorName = author ? String(author).trim() : "Tim TeFa PPLG";
     const nextCoverImage = coverImage ? String(coverImage).trim() : null;
     let existingSlug = "";
 

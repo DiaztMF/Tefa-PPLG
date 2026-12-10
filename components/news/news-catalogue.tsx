@@ -13,7 +13,10 @@ import {
   User,
 } from "lucide-react";
 import type { NewsItem } from "@/lib/db/queries";
-import { estimateReadingMinutes } from "@/lib/utils/reading-time";
+import {
+  estimateReadingMinutes,
+  stripMarkdownImages,
+} from "@/lib/utils/reading-time";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -52,7 +55,7 @@ export function NewsCatalogue({ articles }: NewsCatalogueProps) {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-2">
               <span className="text-xs font-semibold text-primary uppercase tracking-wider">
-                Jurnal &amp; Rilis Studio
+                Jurnal &amp; Rilis TeFa
               </span>
               <h1 className="font-heading font-bold text-3xl sm:text-4xl text-foreground tracking-tight">
                 Berita &amp; Artikel TeFa PPLG
@@ -148,7 +151,7 @@ export function NewsCatalogue({ articles }: NewsCatalogueProps) {
                       </h2>
 
                       <p className="text-sm sm:text-base text-muted-foreground line-clamp-3 leading-relaxed">
-                        {leadArticle.content}
+                        {stripMarkdownImages(leadArticle.content)}
                       </p>
                     </div>
 
@@ -211,7 +214,7 @@ export function NewsCatalogue({ articles }: NewsCatalogueProps) {
                           </Link>
                         </h2>
                         <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed">
-                          {article.content}
+                          {stripMarkdownImages(article.content)}
                         </p>
                       </div>
                     </div>
@@ -240,7 +243,7 @@ export function NewsCatalogue({ articles }: NewsCatalogueProps) {
         <div className="rounded-2xl border border-primary/20 bg-secondary/60 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h2 className="font-heading font-semibold text-lg text-foreground">
-              Tertarik Berkolaborasi dengan Studio TeFa PPLG?
+              Tertarik Berkolaborasi dengan TeFa PPLG?
             </h2>
             <p className="text-sm text-muted-foreground">
               Jelajahi portofolio aplikasi kami atau ajukan kebutuhan perangkat lunak usaha Anda.

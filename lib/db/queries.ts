@@ -103,7 +103,7 @@ export const mockNewsFallback: NewsItem[] = [
     slug: "peluncuran-portal-showcase-tefa-pplg",
     content:
       "Teaching Factory PPLG SMK Negeri 2 Surakarta resmi meluncurkan portal portofolio siswa dan layanan pemesanan perangkat lunak industri untuk UMKM serta mitra DUDI.",
-    author: "Tim Studio TeFa PPLG",
+    author: "Tim TeFa PPLG",
     createdAt: "2026-07-25",
   },
   {

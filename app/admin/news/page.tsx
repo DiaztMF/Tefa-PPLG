@@ -197,7 +197,7 @@ export default function AdminNewsPage() {
             <div className="space-y-2">
               <Label className="text-xs font-medium">Penulis</Label>
               <Input
-                placeholder="Tim Studio TeFa PPLG"
+                placeholder="Tim TeFa PPLG"
                 value={form.author}
                 onChange={(e) => setForm({ ...form, author: e.target.value })}
               />

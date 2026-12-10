@@ -1,45 +1,56 @@
 import "dotenv/config"
-import { inArray } from "drizzle-orm"
+import fs from "node:fs"
+import path from "node:path"
 import { db, isDatabaseConfigured } from "@/lib/db"
-import { briefs, news } from "@/lib/db/schema"
+import { news } from "@/lib/db/schema"
+import {
+  detectImageMimeFromBytes,
+  optimizeImageBuffer,
+  uploadImageToStorage,
+} from "@/lib/storage"
 
-interface NewsSeed {
-  id: string
-  title: string
-  slug: string
-  author: string
-  content: string
+const DOCS_DIR =
+  process.env.TEFA_NEWS_PHOTOS_DIR ||
+  "C:\\Users\\advan\\Downloads\\TEFA\\Dokumentasi Resmi"
+
+const PHOTO_FILES = {
+  cover: "PERESMIAN SOFT LOUNCHING TEFA FORTIS PPLG SMKN 2 SURAKARTA (14-10-2026).jpg",
+  pakSugiyono: "Pak Sugiyono - Kepala Sekolah SMK N 2 Surakarta.jpg",
+  pakSidik: "Pak Sidik - Kepala Jurusan PPLG.jpg",
+  buFitri: "Bu Fitri - Fortis Digital ID.jpg",
+  pakDanu: "Pak Danu - Perwakilan Solo Technopark.jpg",
+} as const
+
+async function uploadNewsPhoto(
+  filename: string,
+  targetSlug: string
+): Promise<string> {
+  const fullPath = path.join(DOCS_DIR, filename)
+  const rawBuffer = fs.readFileSync(fullPath)
+  const detectedMime = detectImageMimeFromBytes(rawBuffer)
+  if (!detectedMime) {
+    throw new Error(`Format gambar tidak valid: ${fullPath}`)
+  }
+
+  const optimized = await optimizeImageBuffer(rawBuffer, detectedMime, "project")
+  const key = `uploads/news/${targetSlug}.${optimized.extension}`
+  const url = await uploadImageToStorage({
+    body: optimized.buffer,
+    contentType: optimized.contentType,
+    key,
+  })
+
+  if (!url) {
+    throw new Error("Object Storage (S3/R2) belum dikonfigurasi.")
+  }
+
+  console.log(
+    `Uploaded ${targetSlug}.${optimized.extension} (${Math.round(
+      optimized.originalBytes / 1024
+    )} KB -> ${Math.round(optimized.optimizedBytes / 1024)} KB)`
+  )
+  return url
 }
-
-const TEFA_NEWS: NewsSeed[] = [
-  {
-    id: "news-tefa-portal-resmi",
-    title:
-      "Peluncuran Portal Resmi TeFa PPLG SMKN 2 Surakarta & Layanan Pemesanan Software",
-    slug: "peluncuran-portal-resmi-tefa-pplg-smkn2-surakarta",
-    author: "Tim Studio TeFa PPLG",
-    content:
-      "Teaching Factory (TeFa) Pengembangan Perangkat Lunak dan Gim (PPLG) SMK Negeri 2 Surakarta resmi menghadirkan portal showcase karya siswa dan layanan pemesanan perangkat lunak untuk UMKM, sekolah, dan mitra industri.\n\nMelalui portal ini, calon klien dapat meninjau portofolio aplikasi yang dikembangkan langsung oleh siswa, mempelajari stack teknologi yang digunakan, serta mengajukan brief proyek secara terstruktur dengan pelacakan status secara real-time.",
-  },
-  {
-    id: "news-tefa-tiga-karya-unggulan",
-    title:
-      "Tiga Produk Unggulan Siswa TeFa PPLG: Menoo, NeuroCycle, dan KlikHadir",
-    slug: "tiga-produk-unggulan-siswa-tefa-pplg-menoo-neurocycle-klikhadir",
-    author: "Instruktur Industri PPLG",
-    content:
-      "Studio TeFa PPLG SMKN 2 Surakarta merilis tiga aplikasi web produksi yang kini dapat dicoba langsung melalui katalog showcase:\n\n1. Menoo (menoo.my.id) — Platform Cloud POS multi-tenant dan QR self-ordering untuk bisnis F&B dengan manajemen stok berbasis resep dan integrasi pembayaran online, dikembangkan oleh Diazt Muhammad Firmansyah dan Satrio Ernesto Utomo.\n2. NeuroCycle (neurocycle.my.id) — Asisten pintar pemilahan sampah berbasis Gemini AI dan TensorFlow.js lengkap dengan peta lokasi daur ulang NeuroMap, dikembangkan oleh Favian Yusuf Ashari.\n3. KlikHadir (klikhadir.my.id) — Sistem absensi sekolah terpadu multi-role berbasis Laravel, Inertia.js, dan React, dikembangkan oleh Velove dan Salma.",
-  },
-  {
-    id: "news-tefa-anggota-2026",
-    title:
-      "14 Talenta Siswa Kelas XI & XII Bergabung dalam Studio TeFa PPLG SMKN 2 Surakarta",
-    slug: "14-talenta-siswa-kelas-xi-dan-xii-studio-tefa-pplg-smkn2-surakarta",
-    author: "Tim Studio TeFa PPLG",
-    content:
-      "Sebanyak 14 siswa aktif dari kelas XI dan XII jurusan PPLG SMK Negeri 2 Surakarta tergabung dalam tim produksi Teaching Factory untuk mengerjakan layanan Web Application, Mobile Application, UI/UX Design, serta Digital Products & Templates.\n\nSetiap proyek dikerjakan dengan alur kerja standar industri software house—mulai dari perancangan antarmuka, pengembangan full-stack, pengujian otomatis, hingga deployment ke cloud dengan pendampingan instruktur.",
-  },
-]
 
 async function main() {
   if (!isDatabaseConfigured()) {
@@ -47,38 +58,51 @@ async function main() {
     process.exit(1)
   }
 
-  // Bersihkan brief dan berita dummy seed lama sebelum portal dibuka ke publik
-  await db.delete(briefs).where(inArray(briefs.id, ["brief-01", "brief-02"]))
-  await db.delete(news).where(inArray(news.id, ["news-01", "news-02"]))
-
-  for (const item of TEFA_NEWS) {
-    await db
-      .insert(news)
-      .values({
-        id: item.id,
-        title: item.title,
-        slug: item.slug,
-        author: item.author,
-        content: item.content,
-      })
-      .onConflictDoUpdate({
-        target: news.id,
-        set: {
-          title: item.title,
-          slug: item.slug,
-          author: item.author,
-          content: item.content,
-        },
-      })
-    console.log(`Berita disiapkan: ${item.title}`)
+  if (!fs.existsSync(DOCS_DIR)) {
+    console.error(`Folder dokumentasi tidak ditemukan: ${DOCS_DIR}`)
+    process.exit(1)
   }
 
-  console.log("Selesai membersihkan dummy briefs dan menyiapkan berita TeFa!")
+  const [coverUrl, sugiyonoUrl, sidikUrl, fitriUrl, danuUrl] = await Promise.all([
+    uploadNewsPhoto(PHOTO_FILES.cover, "soft-launching-tefa-fortis-2026-cover"),
+    uploadNewsPhoto(PHOTO_FILES.pakSugiyono, "soft-launching-pak-sugiyono"),
+    uploadNewsPhoto(PHOTO_FILES.pakSidik, "soft-launching-pak-sidik"),
+    uploadNewsPhoto(PHOTO_FILES.buFitri, "soft-launching-bu-fitri"),
+    uploadNewsPhoto(PHOTO_FILES.pakDanu, "soft-launching-pak-danu"),
+  ])
+
+  const content = [
+    "Teaching Factory (TeFa) jurusan Pengembangan Perangkat Lunak dan Gim (PPLG) SMK Negeri 2 Surakarta resmi menggelar **Soft Launching TeFa Fortis PPLG** pada 14 Oktober 2026 di aula sekolah. Mengusung semangat *\"Menjelajahi Masa Depan: Berakar pada Budaya, Mendunia dengan Teknologi\"*, peresmian ini menandai langkah baru sekolah dalam menghadirkan unit produksi perangkat lunak yang dikelola langsung oleh siswa dengan pendampingan mitra industri.",
+    "Acara ini dibuka dengan sambutan dari Kepala SMK Negeri 2 Surakarta, Bapak Sugiyono, yang menyampaikan dukungan penuh terhadap hadirnya ruang belajar berbasis proyek nyata agar siswa terbiasa bekerja dengan standar industri sejak di bangku SMK.",
+    `![Sambutan Kepala SMK Negeri 2 Surakarta, Bapak Sugiyono, dalam acara Soft Launching TeFa Fortis PPLG](${sugiyonoUrl})`,
+    "Kepala Jurusan PPLG, Bapak Sidik, turut memaparkan arah pengembangan TeFa PPLG sebagai wadah kolaborasi siswa kelas XI dan XII—mulai dari perancangan antarmuka, pengembangan aplikasi web maupun mobile, hingga pengelolaan proyek bagi UMKM dan instansi.",
+    `![Paparan Kepala Jurusan PPLG, Bapak Sidik, mengenai arah pengembangan TeFa PPLG SMKN 2 Surakarta](${sidikUrl})`,
+    "Peresmian ini mendapat dukungan langsung dari **Fortis Digital ID** sebagai mitra industri pendukung. Perwakilan Fortis Digital ID, Ibu Fitri, hadir memberikan sambutan serta berbagi pandangan mengenai pentingnya kesiapan talenta muda menghadapi kebutuhan industri digital saat ini.",
+    `![Sambutan Ibu Fitri selaku perwakilan mitra industri Fortis Digital ID](${fitriUrl})`,
+    "Turut hadir pula perwakilan dari **Solo Technopark**, Bapak Danu, yang memberikan apresiasi sekaligus memperkuat sinergi antara sekolah, mitra industri, dan ekosistem inovasi teknologi di Kota Surakarta.",
+    `![Bapak Danu selaku perwakilan Solo Technopark menyampaikan dukungan pada ekosistem inovasi TeFa PPLG](${danuUrl})`,
+    "Melalui Soft Launching TeFa Fortis PPLG ini, siswa diharapkan tidak hanya mengasah kemampuan teknis di kelas, tetapi juga mampu melahirkan karya digital yang bermanfaat nyata bagi masyarakat dan dunia usaha, sejalan dengan slogan untuk tetap berakar pada budaya lokal sambil melangkah mendunia lewat teknologi.",
+  ].join("\n\n")
+
+  // Gantikan seluruh berita seeder lama dengan 1 berita utama resmi
+  await db.delete(news)
+
+  await db.insert(news).values({
+    id: "news-soft-launching-tefa-fortis-2026",
+    title: "Peresmian Soft Launching TeFa Fortis PPLG SMKN 2 Surakarta",
+    slug: "peresmian-soft-launching-tefa-fortis-pplg-smkn-2-surakarta",
+    coverImage: coverUrl,
+    content,
+    author: "Diazt Muhammad Firmansyah",
+    createdAt: new Date("2026-10-14T09:00:00+07:00"),
+  })
+
+  console.log("Selesai menerbitkan berita utama Soft Launching TeFa Fortis PPLG!")
 }
 
 main()
   .then(() => process.exit(0))
   .catch((err) => {
-    console.error("Gagal seed berita TeFa:", err)
+    console.error("Gagal seed berita utama TeFa:", err)
     process.exit(1)
   })

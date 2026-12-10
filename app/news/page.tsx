@@ -7,14 +7,14 @@ import { NewsCatalogue } from "@/components/news/news-catalogue";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Berita & Rilis Studio TeFa",
+  title: "Berita & Rilis TeFa PPLG",
   description:
     "Kabar terbaru, rilis proyek, dan kegiatan Teaching Factory PPLG SMK Negeri 2 Surakarta.",
   alternates: {
     canonical: "/news",
   },
   openGraph: {
-    title: "Berita & Rilis Studio TeFa",
+    title: "Berita & Rilis TeFa PPLG",
     description:
       "Kabar terbaru, rilis proyek, dan kegiatan Teaching Factory PPLG SMK Negeri 2 Surakarta.",
     url: "/news",

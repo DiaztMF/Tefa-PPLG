@@ -79,7 +79,7 @@ function getPageTitle(pathname: string): string {
   if (pathname.startsWith("/admin/students")) return "Data Siswa";
   if (pathname.startsWith("/admin/briefs")) return "Inbound Briefs";
   if (pathname.startsWith("/admin/news")) return "Berita & Artikel";
-  return "Admin Studio";
+  return "Admin CMS";
 }
 
 export function AdminShell({
@@ -108,7 +108,7 @@ export function AdminShell({
           <SidebarHeader className="px-3 py-3">
             <SidebarMenu>
               <SidebarMenuItem>
-                <Logo href="/admin" size={28} showText subtitle="CMS Studio" />
+                <Logo href="/admin" size={28} showText subtitle="Admin CMS" />
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarHeader>

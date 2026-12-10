@@ -31,7 +31,7 @@ export function Footer() {
 
           {/* Contact Col */}
           <div className="flex flex-col gap-3">
-            <h2 className="font-heading font-semibold text-sm text-foreground">Kontak & Studio</h2>
+            <h2 className="font-heading font-semibold text-sm text-foreground">Kontak &amp; Layanan</h2>
             <div className="flex flex-col gap-2.5 text-xs text-muted-foreground">
               <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />

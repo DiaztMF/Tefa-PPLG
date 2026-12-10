@@ -7,6 +7,7 @@ import { getNews, getNewsBySlug } from "@/lib/db/queries";
 import {
   estimateReadingMinutes,
   getAuthorInitials,
+  stripMarkdownImages,
 } from "@/lib/utils/reading-time";
 import { Navbar } from "@/components/landing/navbar";
 import { Footer } from "@/components/landing/footer";
@@ -15,6 +16,27 @@ import { ShareArticleButton } from "@/components/news/share-article-button";
 import { JsonLd } from "@/components/seo/json-ld";
 
 export const dynamic = "force-dynamic";
+
+function renderFormattedText(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return (
+        <strong key={idx} className="font-semibold text-foreground">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith("*") && part.endsWith("*")) {
+      return (
+        <em key={idx} className="italic">
+          {part.slice(1, -1)}
+        </em>
+      );
+    }
+    return part;
+  });
+}
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -27,7 +49,7 @@ export async function generateMetadata({
   const article = await getNewsBySlug(slug);
   if (!article) return { title: "Berita Tidak Ditemukan" };
 
-  const description = article.content.slice(0, 150);
+  const description = stripMarkdownImages(article.content).slice(0, 150);
 
   return {
     title: article.title,
@@ -66,6 +88,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
     .map((block) => block.trim())
     .filter(Boolean);
 
+  const plainSummary = stripMarkdownImages(article.content).slice(0, 150);
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
   const structuredData = {
     "@context": "https://schema.org",
@@ -73,7 +96,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
       {
         "@type": "NewsArticle",
         headline: article.title,
-        description: article.content.slice(0, 150),
+        description: plainSummary,
         ...(article.coverImage ? { image: [article.coverImage] } : {}),
         datePublished: new Date(article.createdAt).toISOString(),
         url: `${baseUrl}/news/${article.slug}`,
@@ -178,6 +201,34 @@ export default async function NewsDetailPage({ params }: PageProps) {
             {/* Optimal Reading Measure (65-72 chars) */}
             <div className="mx-auto max-w-[68ch] space-y-6 text-[17px] sm:text-[18px] leading-[1.78] text-slate-800">
               {blocks.map((block, index) => {
+                const imageMatch = block.match(
+                  /^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/
+                );
+                if (imageMatch) {
+                  const [, caption, imageUrl] = imageMatch;
+                  return (
+                    <figure
+                      key={index}
+                      className="my-8 overflow-hidden rounded-2xl border border-border bg-card shadow-xs"
+                    >
+                      <div className="relative h-64 sm:h-80 w-full bg-muted">
+                        <Image
+                          src={imageUrl}
+                          alt={caption || article.title}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 680px"
+                          className="object-cover"
+                        />
+                      </div>
+                      {caption && (
+                        <figcaption className="px-4 py-3 text-xs text-muted-foreground border-t border-border/60 bg-muted/40">
+                          {caption}
+                        </figcaption>
+                      )}
+                    </figure>
+                  );
+                }
+
                 const lines = block
                   .split("\n")
                   .map((line) => line.trim())
@@ -205,7 +256,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
 
                 return (
                   <p key={index} className="whitespace-pre-line">
-                    {block}
+                    {renderFormattedText(block)}
                   </p>
                 );
               })}

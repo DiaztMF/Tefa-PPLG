@@ -5,7 +5,7 @@ import { isDatabaseConfigured } from "@/lib/db";
 import { AdminShell } from "@/components/admin/admin-shell";
 
 export const metadata: Metadata = {
-  title: "Admin Studio",
+  title: "Admin CMS",
   robots: {
     index: false,
     follow: false,

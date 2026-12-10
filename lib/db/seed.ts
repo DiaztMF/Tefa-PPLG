@@ -22,7 +22,7 @@ async function seed() {
         slug: "peluncuran-portal-resmi-tefa-pplg-smkn2-surakarta",
         content:
           "Teaching Factory PPLG SMK Negeri 2 Surakarta resmi meluncurkan portal portofolio siswa dan layanan pemesanan perangkat lunak industri untuk UMKM serta mitra DUDI.",
-        author: "Tim Studio TeFa PPLG",
+        author: "Tim TeFa PPLG",
       },
     ])
     .onConflictDoNothing()
