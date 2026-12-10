@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:22.14.0-alpine AS base
+FROM node:26.14.0-alpine AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable && corepack prepare pnpm@10.30.1 --activate
@@ -30,7 +30,7 @@ ENV NEXT_OUTPUT=standalone
 
 RUN BETTER_AUTH_SECRET=docker-build-placeholder-secret BETTER_AUTH_URL=http://localhost:3000 pnpm build
 
-FROM node:22.14.0-alpine AS runner
+FROM node:26.14.0-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
