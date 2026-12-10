@@ -35,8 +35,8 @@ const TEFA_MEMBERS: MemberSeed[] = [
   { name: "Ratu Dewi Kencana Sari", username: "ratu.dewi", entryYear: 2025 },
   { name: "Satrio Ernesto Utomo", username: "satrio.ernesto", entryYear: 2025 },
   { name: "Stefanus Natalino Putra Pratama", username: "stefanus.natalino", entryYear: 2025 },
-  { name: "Velove", username: "velove", entryYear: 2024 },
-  { name: "Salma", username: "salma", entryYear: 2024 },
+  { name: "Velove Azalia Putri Febrianto", username: "velove", entryYear: 2024 },
+  { name: "Salma Basalamah", username: "salma", entryYear: 2024 },
   { name: "Diazt Muhammad Firmansyah", username: "diazt.muhammad", entryYear: 2024 },
 ]
 

@@ -21,9 +21,13 @@ import {
 } from "lucide-react";
 interface ProjectDetailViewProps {
   project: ProjectItem;
+  canEmbedLiveUrl?: boolean;
 }
 
-export function ProjectDetailView({ project }: ProjectDetailViewProps) {
+export function ProjectDetailView({
+  project,
+  canEmbedLiveUrl = false,
+}: ProjectDetailViewProps) {
   const [isBriefModalOpen, setIsBriefModalOpen] = useState(false);
   const [previewMode, setPreviewMode] = useState<"screenshot" | "iframe">(
     "screenshot"
@@ -78,7 +82,7 @@ export function ProjectDetailView({ project }: ProjectDetailViewProps) {
               </div>
 
               <div className="flex items-center gap-2 flex-wrap">
-                {project.liveUrl && (
+                {project.liveUrl && canEmbedLiveUrl && (
                   <div className="flex items-center bg-background rounded-lg border border-border p-0.5 text-xs mr-2">
                     <button
                       type="button"
@@ -90,7 +94,7 @@ export function ProjectDetailView({ project }: ProjectDetailViewProps) {
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      <ImageIcon className="w-3 h-3" aria-hidden="true" /> Screenshot
+                      <ImageIcon className="w-3 h-3" aria-hidden="true" /> Preview
                     </button>
                     <button
                       type="button"
@@ -125,7 +129,7 @@ export function ProjectDetailView({ project }: ProjectDetailViewProps) {
             </div>
 
             <div className="h-[420px] sm:h-[500px] bg-slate-950 relative overflow-hidden flex items-center justify-center">
-              {previewMode === "iframe" && project.liveUrl ? (
+              {previewMode === "iframe" && project.liveUrl && canEmbedLiveUrl ? (
                 <iframe
                   src={project.liveUrl}
                   title={`Live Preview ${project.title}`}

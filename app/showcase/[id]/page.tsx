@@ -6,6 +6,38 @@ import { JsonLd } from "@/components/seo/json-ld";
 
 export const revalidate = 60;
 
+async function checkCanEmbedLiveUrl(liveUrl?: string): Promise<boolean> {
+  if (!liveUrl || (!liveUrl.startsWith("http://") && !liveUrl.startsWith("https://"))) {
+    return false;
+  }
+
+  try {
+    const res = await fetch(liveUrl, {
+      method: "HEAD",
+      redirect: "follow",
+      signal: AbortSignal.timeout(2500),
+    });
+
+    const xfo = (res.headers.get("x-frame-options") || "").toLowerCase();
+    if (xfo.includes("deny") || xfo.includes("sameorigin")) {
+      return false;
+    }
+
+    const csp = (res.headers.get("content-security-policy") || "").toLowerCase();
+    const frameAncestorsMatch = csp.match(/frame-ancestors\s+([^;]+)/);
+    if (frameAncestorsMatch) {
+      const directive = frameAncestorsMatch[1].trim();
+      if (directive === "'none'" || directive === "'self'") {
+        return false;
+      }
+    }
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 interface PageProps {
   params: Promise<{ id: string }>;
 }
@@ -44,6 +76,8 @@ export default async function ProjectDetailPage({ params }: PageProps) {
     notFound();
   }
 
+  const canEmbedLiveUrl = await checkCanEmbedLiveUrl(project.liveUrl);
+
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
   const structuredData = {
     "@context": "https://schema.org",
@@ -80,7 +114,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   return (
     <>
       <JsonLd data={structuredData} />
-      <ProjectDetailView project={project} />
+      <ProjectDetailView project={project} canEmbedLiveUrl={canEmbedLiveUrl} />
     </>
   );
 }

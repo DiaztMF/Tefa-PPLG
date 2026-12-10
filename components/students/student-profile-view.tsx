@@ -14,7 +14,6 @@ import {
   ExternalLink,
   Globe,
   Share2,
-  Briefcase,
   Code,
 } from "lucide-react";
 
@@ -121,8 +120,8 @@ export function StudentProfileView({
 
           <div className="space-y-6">
             <div className="space-y-1">
-              <h2 className="font-heading font-semibold text-2xl text-foreground flex items-center gap-2">
-                <Briefcase className="w-5 h-5 text-primary" /> Rekam Jejak Proyek TeFa ({studentProjects.length})
+              <h2 className="font-heading font-semibold text-2xl text-foreground">
+                Rekam Jejak Proyek TeFa ({studentProjects.length})
               </h2>
               <p className="text-xs text-muted-foreground">
                 Proyek industri yang pernah dikerjakan oleh siswa ini beserta peran spesifiknya.
