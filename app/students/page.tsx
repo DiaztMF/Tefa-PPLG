@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getStudents } from "@/lib/db/queries";
 import { StudentsDirectory } from "@/components/students/students-directory";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Direktori Talenta Siswa & Alumni",

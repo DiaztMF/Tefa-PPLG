@@ -4,7 +4,7 @@ import { getProjectById } from "@/lib/db/queries";
 import { ProjectDetailView } from "@/components/showcase/project-detail-view";
 import { JsonLd } from "@/components/seo/json-ld";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 interface PageProps {
   params: Promise<{ id: string }>;

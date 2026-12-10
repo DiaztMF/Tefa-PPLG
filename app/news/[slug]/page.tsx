@@ -15,7 +15,7 @@ import { ReadingProgress } from "@/components/news/reading-progress";
 import { ShareArticleButton } from "@/components/news/share-article-button";
 import { JsonLd } from "@/components/seo/json-ld";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 function renderFormattedText(text: string) {
   const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
@@ -202,7 +202,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
             <div className="mx-auto max-w-[68ch] space-y-6 text-[17px] sm:text-[18px] leading-[1.78] text-slate-800">
               {blocks.map((block, index) => {
                 const imageMatch = block.match(
-                  /^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/
+                  /^!\[([^\]]*)\]\(((?:https?:\/\/|\/api\/media\/)[^\s)]+)\)$/
                 );
                 if (imageMatch) {
                   const [, caption, imageUrl] = imageMatch;

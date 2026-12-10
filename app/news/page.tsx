@@ -4,7 +4,7 @@ import { Navbar } from "@/components/landing/navbar";
 import { Footer } from "@/components/landing/footer";
 import { NewsCatalogue } from "@/components/news/news-catalogue";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Berita & Rilis TeFa PPLG",

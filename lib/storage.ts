@@ -234,7 +234,7 @@ export async function uploadImageToStorage(params: {
     })
   )
 
-  return `${config.publicUrlBase}/${params.key}`
+  return `/api/media/${params.key}`
 }
 
 export async function deleteStorageObjectByUrl(
@@ -244,10 +244,15 @@ export async function deleteStorageObjectByUrl(
   const config = getS3StorageConfig()
   if (!config.configured) return
 
-  const prefix = `${config.publicUrlBase}/`
-  if (!url.startsWith(prefix)) return
+  let key = ""
+  if (url.startsWith("/api/media/")) {
+    key = url.slice("/api/media/".length).split("?")[0]
+  } else {
+    const prefix = `${config.publicUrlBase}/`
+    if (!url.startsWith(prefix)) return
+    key = url.slice(prefix.length).split("?")[0]
+  }
 
-  const key = url.slice(prefix.length).split("?")[0]
   if (!key || !key.startsWith("uploads/")) return
 
   try {

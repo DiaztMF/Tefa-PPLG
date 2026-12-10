@@ -4,7 +4,7 @@ import { getProjects, getStudentById } from "@/lib/db/queries";
 import { StudentProfileView } from "@/components/students/student-profile-view";
 import { JsonLd } from "@/components/seo/json-ld";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 interface PageProps {
   params: Promise<{ id: string }>;

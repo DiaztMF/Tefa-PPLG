@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getProjects } from "@/lib/db/queries";
 import { ShowcaseCatalogue } from "@/components/showcase/showcase-catalogue";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Katalog Portofolio & Showcase",

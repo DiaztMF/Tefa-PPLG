@@ -2,7 +2,7 @@ import { getProjects } from "@/lib/db/queries";
 import { HomeClient } from "@/components/landing/home-client";
 import { JsonLd } from "@/components/seo/json-ld";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function Home() {
   const projects = await getProjects("approved");
