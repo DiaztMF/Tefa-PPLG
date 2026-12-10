@@ -17,11 +17,11 @@ export default async function Home() {
         "@type": "EducationalOrganization",
         name: `TeFa PPLG ${schoolName}`,
         url: baseUrl,
-        description: `Teaching Factory PPLG ${schoolName} — Showcase karya siswa dan layanan pengembangan perangkat lunak.`,
+        description: `Teaching Factory PPLG ${schoolName} - Showcase karya siswa dan layanan pengembangan perangkat lunak.`,
       },
       {
         "@type": "WebSite",
-        name: `TeFa PPLG — ${schoolName}`,
+        name: `TeFa PPLG - ${schoolName}`,
         url: baseUrl,
         inLanguage: "id-ID",
       },

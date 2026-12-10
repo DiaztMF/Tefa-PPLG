@@ -5,6 +5,7 @@ import { db, isDatabaseConfigured } from "@/lib/db"
 import { students } from "@/lib/db/schema"
 import { ensureStudentForUser } from "@/lib/db/queries"
 import { deleteStorageObjectByUrl } from "@/lib/storage"
+import { safeRevalidatePath } from "@/lib/cache-revalidate"
 
 function isStudentRole(user: { role?: unknown }): boolean {
   const role = typeof user.role === "string" ? user.role : ""
@@ -125,6 +126,9 @@ export async function PATCH(request: NextRequest) {
       name: user.name,
     })
 
+    safeRevalidatePath("/")
+    safeRevalidatePath("/students")
+    safeRevalidatePath(`/students/${student.id}`)
     return NextResponse.json({ success: true, student: updated })
   } catch (err) {
     console.error("PATCH /api/student/profile error:", err)

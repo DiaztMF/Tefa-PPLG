@@ -162,7 +162,7 @@ export default async function ClientPage() {
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-foreground">
-                        {brief.service} — {brief.budget}
+                        {brief.service} - {brief.budget}
                       </p>
                       <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
                         {brief.briefText}

@@ -3,6 +3,7 @@ import { db, isDatabaseConfigured } from "@/lib/db";
 import { news } from "@/lib/db/schema";
 import { getNews } from "@/lib/db/queries";
 import { requireAdminSession } from "@/lib/auth-guard";
+import { safeRevalidatePath } from "@/lib/cache-revalidate";
 
 function toSlug(title: string): string {
   return title
@@ -48,6 +49,9 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    safeRevalidatePath("/");
+    safeRevalidatePath("/news");
+    safeRevalidatePath(`/news/${slug}`);
     return NextResponse.json({
       success: true,
       article: {

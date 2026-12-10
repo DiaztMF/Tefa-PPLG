@@ -6,6 +6,7 @@ import { projectStudents, projects } from "@/lib/db/schema";
 import { getStudentByUser } from "@/lib/db/queries";
 import { requireAdminSession } from "@/lib/auth-guard";
 import { deleteStorageObjectByUrl } from "@/lib/storage";
+import { safeRevalidatePath } from "@/lib/cache-revalidate";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -200,6 +201,9 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       await deleteStorageObjectByUrl(existingProject.coverImage);
     }
 
+    safeRevalidatePath("/");
+    safeRevalidatePath("/showcase");
+    safeRevalidatePath(`/showcase/${id}`);
     return NextResponse.json({ success: true, id });
   } catch (err) {
     console.error("PUT /api/projects/[id] error:", err);
@@ -252,6 +256,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       );
     }
 
+    safeRevalidatePath("/");
+    safeRevalidatePath("/showcase");
+    safeRevalidatePath(`/showcase/${id}`);
     return NextResponse.json({ success: true, id, status });
   } catch (err) {
     console.error("PATCH /api/projects/[id] error:", err);
@@ -283,6 +290,9 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     if (deletedProject?.coverImage) {
       await deleteStorageObjectByUrl(deletedProject.coverImage);
     }
+    safeRevalidatePath("/");
+    safeRevalidatePath("/showcase");
+    safeRevalidatePath(`/showcase/${id}`);
     return NextResponse.json({ success: true, id });
   } catch (err) {
     console.error("DELETE /api/projects/[id] error:", err);

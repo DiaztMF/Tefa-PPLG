@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "TeFa PPLG — SMK Negeri 2 Surakarta";
+export const alt = "TeFa PPLG - SMK Negeri 2 Surakarta";
 export const size = {
   width: 1200,
   height: 630,

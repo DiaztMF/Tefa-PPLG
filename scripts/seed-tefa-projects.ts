@@ -24,7 +24,7 @@ interface PortfolioProjectSeed {
 const PORTFOLIO_PROJECTS: PortfolioProjectSeed[] = [
   {
     id: "proj-menoo",
-    title: "Menoo — Cloud POS & QR Self-Ordering",
+    title: "Menoo - Cloud POS & QR Self-Ordering",
     category: "Web Application",
     description:
       "Platform Cloud POS multi-tenant dan QR self-ordering untuk kafe serta restoran, lengkap dengan manajemen stok bahan berbasis resep dan pembayaran online.",
@@ -52,7 +52,7 @@ const PORTFOLIO_PROJECTS: PortfolioProjectSeed[] = [
   },
   {
     id: "proj-neurocycle",
-    title: "NeuroCycle — AI Waste Classification & Eco-Reward",
+    title: "NeuroCycle - AI Waste Classification & Eco-Reward",
     category: "Web Application",
     description:
       "Asisten pintar pemilahan sampah berbasis AI (Gemini & TensorFlow.js) dengan peta titik daur ulang NeuroMap, riwayat pemindaian, dan sistem poin reward.",
@@ -78,7 +78,7 @@ const PORTFOLIO_PROJECTS: PortfolioProjectSeed[] = [
   },
   {
     id: "proj-klikhadir",
-    title: "KlikHadir — Sistem Absensi Sekolah Terpadu",
+    title: "KlikHadir - Sistem Absensi Sekolah Terpadu",
     category: "Web Application",
     description:
       "Aplikasi web absensi sekolah modern multi-role (Admin, Guru, Siswa) berbasis Laravel, Inertia.js, dan React untuk pencatatan kehadiran dan rekap laporan.",

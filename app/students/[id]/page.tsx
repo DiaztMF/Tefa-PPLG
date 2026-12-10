@@ -21,7 +21,7 @@ export async function generateMetadata({
   }
 
   const description =
-    student.bio || `Portofolio digital ${student.name} — TeFa PPLG.`;
+    student.bio || `Portofolio digital ${student.name} - TeFa PPLG.`;
 
   return {
     title: student.name,
@@ -61,7 +61,7 @@ export default async function StudentProfilePage({ params }: PageProps) {
         "@type": "Person",
         name: student.name,
         description:
-          student.bio || `Talenta siswa PPLG — ${student.name}.`,
+          student.bio || `Talenta siswa PPLG - ${student.name}.`,
         url: `${baseUrl}/students/${student.id}`,
       },
       {

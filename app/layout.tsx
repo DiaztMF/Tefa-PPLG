@@ -29,7 +29,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
-    default: `TeFa PPLG — ${schoolName}`,
+    default: `TeFa PPLG - ${schoolName}`,
     template: `%s | TeFa PPLG ${schoolName}`,
   },
   description: `Saluran resmi portofolio karya siswa dan pemesanan layanan perangkat lunak Teaching Factory PPLG ${schoolName}.`,
@@ -47,12 +47,12 @@ export const metadata: Metadata = {
     locale: "id_ID",
     url: "/",
     siteName: `TeFa PPLG ${schoolName}`,
-    title: `TeFa PPLG — ${schoolName}`,
+    title: `TeFa PPLG - ${schoolName}`,
     description: `Saluran resmi portofolio karya siswa dan pemesanan layanan perangkat lunak Teaching Factory PPLG ${schoolName}.`,
   },
   twitter: {
     card: "summary_large_image",
-    title: `TeFa PPLG — ${schoolName}`,
+    title: `TeFa PPLG - ${schoolName}`,
     description: `Saluran resmi portofolio karya siswa dan pemesanan layanan perangkat lunak Teaching Factory PPLG ${schoolName}.`,
   },
   alternates: {

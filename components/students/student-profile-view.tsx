@@ -69,7 +69,7 @@ export function StudentProfileView({
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Tahun Masuk: {student.entryYear} — Angkatan {student.entryYear}
+                    Tahun Masuk: {student.entryYear} - Angkatan {student.entryYear}
                   </p>
                 </div>
               </div>

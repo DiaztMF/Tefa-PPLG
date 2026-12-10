@@ -81,6 +81,11 @@ jobs:
           context: .
           load: true
           push: false
+          build-args: |
+            NEXT_PUBLIC_APP_URL=${{ vars.NEXT_PUBLIC_APP_URL || 'https://tefapplgsmakaduta.diaztmf.my.id' }}
+            NEXT_PUBLIC_APP_NAME=${{ vars.NEXT_PUBLIC_APP_NAME || 'TeFa PPLG SMKN 2 Surakarta' }}
+            NEXT_PUBLIC_SCHOOL_NAME=${{ vars.NEXT_PUBLIC_SCHOOL_NAME || 'SMK Negeri 2 Surakarta' }}
+            NEXT_PUBLIC_WHATSAPP_NUMBER=${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER || '62895800238266' }}
           tags: |
             ${{ env.REGISTRY }}/${{ steps.image.outputs.repo }}:latest
             ${{ env.REGISTRY }}/${{ steps.image.outputs.repo }}:${{ needs.test-and-lint.outputs.short_sha }}
@@ -101,6 +106,11 @@ jobs:
         with:
           context: .
           push: true
+          build-args: |
+            NEXT_PUBLIC_APP_URL=${{ vars.NEXT_PUBLIC_APP_URL || 'https://tefapplgsmakaduta.diaztmf.my.id' }}
+            NEXT_PUBLIC_APP_NAME=${{ vars.NEXT_PUBLIC_APP_NAME || 'TeFa PPLG SMKN 2 Surakarta' }}
+            NEXT_PUBLIC_SCHOOL_NAME=${{ vars.NEXT_PUBLIC_SCHOOL_NAME || 'SMK Negeri 2 Surakarta' }}
+            NEXT_PUBLIC_WHATSAPP_NUMBER=${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER || '62895800238266' }}
           tags: |
             ${{ env.REGISTRY }}/${{ steps.image.outputs.repo }}:latest
             ${{ env.REGISTRY }}/${{ steps.image.outputs.repo }}:${{ needs.test-and-lint.outputs.short_sha }}

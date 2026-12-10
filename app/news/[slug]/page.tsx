@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Calendar, Clock } from "lucide-react";
-import { getNews, getNewsBySlug } from "@/lib/db/queries";
+import { getNews, getNewsBySlug, getStudents } from "@/lib/db/queries";
 import {
   estimateReadingMinutes,
   getAuthorInitials,
@@ -69,14 +69,19 @@ export async function generateMetadata({
 
 export default async function NewsDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const [article, allArticles] = await Promise.all([
+  const [article, allArticles, allStudents] = await Promise.all([
     getNewsBySlug(slug),
     getNews(),
+    getStudents(),
   ]);
 
   if (!article) {
     notFound();
   }
+
+  const authorStudent = allStudents.find(
+    (s) => s.name.trim().toLowerCase() === article.author.trim().toLowerCase()
+  );
 
   const relatedArticles = allArticles
     .filter((item) => item.slug !== article.slug)
@@ -145,9 +150,6 @@ export default async function NewsDetailPage({ params }: PageProps) {
 
             <header className="space-y-6">
               <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                <span className="inline-flex items-center rounded-full bg-secondary px-3 py-1 font-medium text-primary">
-                  Jurnal TeFa PPLG
-                </span>
                 <span className="inline-flex items-center gap-1 font-mono">
                   <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                   {article.createdAt}
@@ -165,12 +167,24 @@ export default async function NewsDetailPage({ params }: PageProps) {
               {/* Editorial Byline */}
               <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-border/70">
                 <div className="flex items-center gap-3">
-                  <div
-                    aria-hidden="true"
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-xs font-heading font-bold text-primary border border-border"
-                  >
-                    {getAuthorInitials(article.author)}
-                  </div>
+                  {authorStudent?.avatar ? (
+                    <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-border bg-secondary">
+                      <Image
+                        src={authorStudent.avatar}
+                        alt={article.author}
+                        fill
+                        sizes="40px"
+                        className="object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-heading font-bold text-primary border border-border"
+                    >
+                      {getAuthorInitials(article.author)}
+                    </div>
+                  )}
                   <div>
                     <p className="text-sm font-medium text-foreground">
                       {article.author}

@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -9,7 +8,6 @@ import {
   Calendar,
   Clock,
   Newspaper,
-  Search,
   User,
 } from "lucide-react";
 import type { NewsItem } from "@/lib/db/queries";
@@ -18,27 +16,13 @@ import {
   stripMarkdownImages,
 } from "@/lib/utils/reading-time";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
 interface NewsCatalogueProps {
   articles: NewsItem[];
 }
 
 export function NewsCatalogue({ articles }: NewsCatalogueProps) {
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const filteredArticles = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return articles;
-    return articles.filter(
-      (article) =>
-        article.title.toLowerCase().includes(q) ||
-        article.content.toLowerCase().includes(q) ||
-        article.author.toLowerCase().includes(q)
-    );
-  }, [articles, searchQuery]);
-
-  const [leadArticle, ...restArticles] = filteredArticles;
+  const [leadArticle, ...restArticles] = articles;
 
   return (
     <main id="main-content" tabIndex={-1} className="flex-1 py-12 outline-none">
@@ -52,53 +36,21 @@ export function NewsCatalogue({ articles }: NewsCatalogueProps) {
             Kembali ke Beranda
           </Link>
 
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="space-y-2">
-              <span className="text-xs font-semibold text-primary uppercase tracking-wider">
-                Jurnal &amp; Rilis TeFa
-              </span>
-              <h1 className="font-heading font-bold text-3xl sm:text-4xl text-foreground tracking-tight">
-                Berita &amp; Artikel TeFa PPLG
-              </h1>
-              <p className="text-muted-foreground text-base max-w-2xl">
-                Catatan rilis produk, kolaborasi mitra DUDI, dan perkembangan karya siswa SMKN 2 Surakarta.
-              </p>
-            </div>
-
-            <div className="relative w-full sm:w-72 shrink-0">
-              <Search
-                className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Input
-                type="text"
-                aria-label="Cari berita atau topik"
-                placeholder="Cari berita atau penulis..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 bg-card"
-              />
-            </div>
+          <div className="space-y-2">
+            <h1 className="font-heading font-bold text-3xl sm:text-4xl text-foreground tracking-tight">
+              Berita &amp; Artikel TeFa PPLG
+            </h1>
+            <p className="text-muted-foreground text-base max-w-2xl">
+              Catatan rilis produk, kolaborasi mitra DUDI, dan perkembangan karya siswa SMKN 2 Surakarta.
+            </p>
           </div>
         </div>
 
-        {filteredArticles.length === 0 ? (
-          <div className="p-12 rounded-2xl bg-card border border-border text-center space-y-3">
+        {articles.length === 0 ? (
+          <div className="p-12 rounded-2xl bg-card border border-border text-center">
             <p className="text-sm text-muted-foreground">
-              {searchQuery
-                ? "Tidak ada artikel yang cocok dengan pencarian Anda."
-                : "Belum ada berita atau artikel yang diterbitkan."}
+              Belum ada berita atau artikel yang diterbitkan.
             </p>
-            {searchQuery && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setSearchQuery("")}
-              >
-                Reset Pencarian
-              </Button>
-            )}
           </div>
         ) : (
           <div className="space-y-8">

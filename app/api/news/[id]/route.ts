@@ -4,6 +4,7 @@ import { db, isDatabaseConfigured } from "@/lib/db";
 import { news } from "@/lib/db/schema";
 import { requireAdminSession } from "@/lib/auth-guard";
 import { deleteStorageObjectByUrl } from "@/lib/storage";
+import { safeRevalidatePath } from "@/lib/cache-revalidate";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -60,6 +61,9 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       }
     }
 
+    safeRevalidatePath("/");
+    safeRevalidatePath("/news");
+    if (existingSlug) safeRevalidatePath(`/news/${existingSlug}`);
     return NextResponse.json({
       success: true,
       id,
@@ -98,6 +102,8 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
         await deleteStorageObjectByUrl(deleted.coverImage);
       }
     }
+    safeRevalidatePath("/");
+    safeRevalidatePath("/news");
     return NextResponse.json({ success: true, id });
   } catch (err) {
     console.error("DELETE /api/news/[id] error:", err);
